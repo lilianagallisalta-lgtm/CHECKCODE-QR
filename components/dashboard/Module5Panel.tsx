@@ -6,12 +6,14 @@ import {
   Building2,
   Check,
   Clock,
+  Cpu,
   Crosshair,
   Factory,
   Loader2,
   MapPin,
   Network,
   QrCode,
+  RefreshCw,
   Satellite,
   ShieldCheck,
   UserRound,
@@ -71,6 +73,31 @@ function geoErrorMessage(error: GeolocationPositionError): string {
   return 'No se pudo obtener la geolocalización del dispositivo. Reintente o use las coordenadas de la planta.'
 }
 
+// Calcula un identificador único de silicio/hardware del dispositivo emisor en vivo
+async function computeDeviceSiliconId(lineSerial?: string | null): Promise<string> {
+  if (lineSerial && lineSerial !== 'PENDING-HW-WEB-MODE' && lineSerial.trim().length > 0) {
+    return lineSerial.trim()
+  }
+  if (typeof window === 'undefined' || !window.crypto?.subtle) {
+    return 'DEV-SILICON-WEB-01'
+  }
+  const nav = window.navigator as Navigator & { deviceMemory?: number }
+  const rawHardware = [
+    nav.platform || 'unknown-platform',
+    String(nav.hardwareConcurrency || 0),
+    String(nav.deviceMemory || 0),
+    `${window.screen?.width || 0}x${window.screen?.height || 0}x${window.screen?.colorDepth || 0}`,
+    Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
+  ].join('|')
+
+  const buffer = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(rawHardware))
+  const hex = Array.from(new Uint8Array(buffer))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('')
+    .toUpperCase()
+  return `DEV-${hex.slice(0, 16)}`
+}
+
 function GeoBadge({ geo }: { geo: GeoState }) {
   if (geo.status === 'loading') {
     return (
@@ -84,7 +111,7 @@ function GeoBadge({ geo }: { geo: GeoState }) {
     return (
       <p className="flex items-center gap-2 text-sm font-medium text-brand">
         <Check className="size-4" aria-hidden="true" />
-        Ubicación capturada del dispositivo emisor
+        Sensores del dispositivo activos en vivo
       </p>
     )
   }
@@ -99,7 +126,7 @@ function GeoBadge({ geo }: { geo: GeoState }) {
   return (
     <p className="flex items-center gap-2 text-sm font-medium text-signal-red">
       <AlertTriangle className="size-4" aria-hidden="true" />
-      Geolocalización pendiente
+      Permiso de ubicación pendiente
     </p>
   )
 }
@@ -108,12 +135,48 @@ export function Module5Panel({ data, mutate, initialBatchId, onGoModule4 }: Prop
   const { company, lines, batches } = data
   const [batchId, setBatchId] = useState<number | null>(() => resolveBatchId(batches, initialBatchId))
   const [quantity, setQuantity] = useState('1')
+
+  // Estado en vivo de los 4 sensores del Módulo 5
   const [geo, setGeo] = useState<GeoState>({ status: 'loading' })
+  const [liveUtm, setLiveUtm] = useState<string>(() => new Date().toISOString())
+  const [liveIp, setLiveIp] = useState<string>('Detectando IP…')
+  const [liveSiliconId, setLiveSiliconId] = useState<string>('Leyendo silicio…')
+
+  // Progreso de emisión individual por cada QR
   const [generated, setGenerated] = useState<{ units: GeneratedQr[]; telemetry: EmissionTelemetry } | null>(null)
   const [busy, setBusy] = useState(false)
+  const [emitProgress, setEmitProgress] = useState<{ current: number; total: number } | null>(null)
   const [error, setError] = useState<string | null>(null)
 
-  const captureDeviceLocation = useCallback(() => {
+  const selectedBatch = batchId === null ? null : (batches.find((batch) => batch.id === batchId) ?? null)
+  const selectedLine = selectedBatch ? (lines.find((line) => line.id === selectedBatch.lineId) ?? null) : null
+  const remaining = selectedBatch ? Math.max(0, selectedBatch.plannedQuantity - selectedBatch.emittedCount) : 0
+  const maxQuantity = Math.min(50, remaining)
+  const deviceReady = geo.status === 'ready' && geo.source === 'device'
+  const plantReady = geo.status === 'ready' && geo.source === 'plant'
+
+  // Reloj UTM corriendo en vivo al milisegundo en pantalla
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setLiveUtm(new Date().toISOString())
+    }, 250)
+    return () => window.clearInterval(timer)
+  }, [])
+
+  // Captura automática en vivo de GPS, IP e ID de Silicio
+  const captureLiveTelemetry = useCallback(async () => {
+    setLiveIp('Detectando IP…')
+    fetch('/api/system/telemetry', { cache: 'no-store' })
+      .then((res) => res.json())
+      .then((info: { networkIp?: string }) => {
+        setLiveIp(info.networkIp || 'No detectada')
+      })
+      .catch(() => setLiveIp('Error al detectar IP'))
+
+    computeDeviceSiliconId(selectedLine?.authorizedPiSerial).then((id) => {
+      setLiveSiliconId(id)
+    })
+
     if (typeof navigator === 'undefined' || !navigator.geolocation) {
       setGeo({ status: 'error', message: 'Este navegador no expone geolocalización. Use las coordenadas de la planta.' })
       return
@@ -134,7 +197,7 @@ export function Module5Panel({ data, mutate, initialBatchId, onGoModule4 }: Prop
       },
       { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 },
     )
-  }, [])
+  }, [selectedLine?.authorizedPiSerial])
 
   const usePlantLocation = useCallback(() => {
     if (!company) {
@@ -159,16 +222,41 @@ export function Module5Panel({ data, mutate, initialBatchId, onGoModule4 }: Prop
     if (batchId === null) return
     setGenerated(null)
     setError(null)
-    captureDeviceLocation()
-  }, [batchId, captureDeviceLocation])
+    captureLiveTelemetry()
+  }, [batchId, captureLiveTelemetry])
 
-  const selectedBatch = batchId === null ? null : (batches.find((batch) => batch.id === batchId) ?? null)
-  const selectedLine = selectedBatch ? (lines.find((line) => line.id === selectedBatch.lineId) ?? null) : null
-  const remaining = selectedBatch ? Math.max(0, selectedBatch.plannedQuantity - selectedBatch.emittedCount) : 0
-  const maxQuantity = Math.min(50, remaining)
-  const deviceReady = geo.status === 'ready' && geo.source === 'device'
-  const plantReady = geo.status === 'ready' && geo.source === 'plant'
+  // Lectura puntual de GPS para cada QR generado individualmente
+  function getFreshPosition(): Promise<{ latitude: number; longitude: number; accuracy: number | null }> {
+    return new Promise((resolve) => {
+      if (geo.status === 'ready' && geo.source === 'plant') {
+        resolve({ latitude: geo.latitude, longitude: geo.longitude, accuracy: null })
+        return
+      }
+      if (typeof navigator === 'undefined' || !navigator.geolocation) {
+        if (geo.status === 'ready') {
+          resolve({ latitude: geo.latitude, longitude: geo.longitude, accuracy: geo.accuracy })
+        }
+        return
+      }
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          resolve({
+            latitude: pos.coords.latitude,
+            longitude: pos.coords.longitude,
+            accuracy: Number.isFinite(pos.coords.accuracy) ? pos.coords.accuracy : null,
+          })
+        },
+        () => {
+          if (geo.status === 'ready') {
+            resolve({ latitude: geo.latitude, longitude: geo.longitude, accuracy: geo.accuracy })
+          }
+        },
+        { enableHighAccuracy: true, timeout: 4000, maximumAge: 1000 },
+      )
+    })
+  }
 
+  // Genera cada QR invocando en vivo los datos del Módulo 5 por cada unidad
   async function generate() {
     setError(null)
     if (!selectedBatch) {
@@ -179,44 +267,70 @@ export function Module5Panel({ data, mutate, initialBatchId, onGoModule4 }: Prop
       setError('Autorice la geolocalización del dispositivo o use las coordenadas de la planta antes de generar el QR.')
       return
     }
+
+    const totalToGenerate = Math.max(1, Math.min(maxQuantity, Math.floor(Number(quantity) || 1)))
     setBusy(true)
+    setEmitProgress({ current: 0, total: totalToGenerate })
+
+    const collectedUnits: GeneratedQr[] = []
+    let lastTelemetry: EmissionTelemetry | null = null
+
     try {
-      const response = await fetch('/api/modules/m5/generate', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          batchId: selectedBatch.id,
-          quantity: Number(quantity),
-          locationSource: geo.source,
-          ...(geo.source === 'device'
-            ? { latitude: geo.latitude, longitude: geo.longitude, accuracy: geo.accuracy }
-            : {}),
-        }),
-      })
-      const payload = (await readJsonResponse(response)) as EmissionResponse & { error?: string }
-      if (!response.ok) {
-        setError(errorMessageFrom(payload, 'No se pudieron generar los códigos QR.'))
-        return
+      for (let i = 1; i <= totalToGenerate; i++) {
+        setEmitProgress({ current: i, total: totalToGenerate })
+
+        // Captura fresca en vivo de GPS y reloj UTM en el instante exacto de este QR
+        const freshCoords = await getFreshPosition()
+        const instantUtm = new Date().toISOString()
+        setLiveUtm(instantUtm)
+
+        const response = await fetch('/api/modules/m5/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            batchId: selectedBatch.id,
+            quantity: 1,
+            locationSource: geo.source,
+            latitude: freshCoords.latitude,
+            longitude: freshCoords.longitude,
+            accuracy: freshCoords.accuracy,
+            piSiliconSerial: liveSiliconId,
+            utmTimestamp: instantUtm,
+          }),
+        })
+
+        const payload = (await readJsonResponse(response)) as EmissionResponse & { error?: string }
+        if (!response.ok) {
+          setError(errorMessageFrom(payload, `Error al generar el QR ${i} de ${totalToGenerate}.`))
+          break
+        }
+
+        if (payload.telemetry && payload.units && payload.units.length > 0) {
+          lastTelemetry = payload.telemetry
+          for (const unit of payload.units) {
+            collectedUnits.push({
+              code: unit.code,
+              url: unit.url,
+              piSiliconSerial: unit.piSiliconSerial || liveSiliconId,
+              productName: payload.productName || selectedBatch.productName,
+              batchNumber: payload.batchNumber || selectedBatch.batchNumber,
+            })
+          }
+        }
       }
-      if (!payload.telemetry || !payload.units) {
-        setError('La respuesta de emisión llegó incompleta. Reintente la operación.')
-        return
+
+      if (collectedUnits.length > 0 && lastTelemetry) {
+        setGenerated({
+          telemetry: lastTelemetry,
+          units: collectedUnits,
+        })
+        await mutate()
       }
-      setGenerated({
-        telemetry: payload.telemetry,
-        units: payload.units.map((unit) => ({
-          code: unit.code,
-          url: unit.url,
-          piSiliconSerial: unit.piSiliconSerial,
-          productName: payload.productName || selectedBatch.productName,
-          batchNumber: payload.batchNumber || selectedBatch.batchNumber,
-        })),
-      })
-      await mutate()
     } catch {
-      setError('Error de red al generar los códigos QR.')
+      setError('Error de red al capturar telemetría y generar los códigos QR.')
     } finally {
       setBusy(false)
+      setEmitProgress(null)
     }
   }
 
@@ -224,9 +338,9 @@ export function Module5Panel({ data, mutate, initialBatchId, onGoModule4 }: Prop
     return (
       <Panel>
         <PanelHeader
-          eyebrow="Módulo 5 · Geolocalización y emisión"
+          eyebrow="Módulo 5 · Telemetría en vivo y emisión"
           title="Emitir el código QR del lote"
-          description="El Módulo 5 toma la geolocalización, la hora exacta y la IP donde se genera el QR, y los une a los datos de los Módulos 2, 3 y 4."
+          description="El Módulo 5 captura en vivo GPS, reloj UTM, IP e ID de silicio del equipo emisor y los une a los datos de los Módulos 2, 3 y 4."
         />
         <div className="flex flex-col items-center gap-3 px-6 py-12 text-center">
           <Boxes className="size-7 text-muted-foreground" aria-hidden="true" />
@@ -246,17 +360,111 @@ export function Module5Panel({ data, mutate, initialBatchId, onGoModule4 }: Prop
   return (
     <Panel>
       <PanelHeader
-        eyebrow="Módulo 5 · Geolocalización y emisión"
+        eyebrow="Módulo 5 · Telemetría en vivo y emisión"
         title="Emitir el código QR del lote"
-        description="La geolocalización, la hora exacta y la IP del equipo emisor se unen a los datos de empresa (Módulo 2), producto (Módulo 3) y lote (Módulo 4). Al escanear el QR se abre el certificado público con todo eso y la foto del producto."
+        description="Primero se capturan en vivo los sensores del dispositivo (GPS, reloj UTM, IP e ID de silicio). Luego se define la cantidad y cada QR llama nuevamente a los datos del Módulo 5 al instante de generarse."
       />
 
       <div className="grid grid-cols-1 gap-5 p-5 lg:grid-cols-[1.05fr_0.95fr]">
         <div className="flex min-w-0 flex-col gap-5">
+          {/* PASO 1: CAPTURA EN VIVO DEL MÓDULO 5 AL INGRESAR */}
+          <section aria-labelledby="m5-geo-title" className="rounded-xl border border-brand/40 bg-black p-4">
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <p className="cc-label text-brand">Paso 1 · Lectura automática en vivo (Módulo 5)</p>
+                <h3 id="m5-geo-title" className="mt-1 text-sm font-semibold">
+                  GPS, Reloj UTM, IP e ID de Silicio del dispositivo
+                </h3>
+              </div>
+              <GeoBadge geo={geo} />
+            </div>
+
+            <div aria-live="polite" className="mt-3">
+              {geo.status === 'loading' ? (
+                <p className="mb-3 text-xs leading-relaxed text-muted-foreground">
+                  Acepte el permiso de ubicación del navegador para registrar las coordenadas precisas del equipo.
+                </p>
+              ) : null}
+
+              <dl className="grid grid-cols-1 gap-3 rounded-lg border border-border bg-surface p-3 font-mono text-[11px] sm:grid-cols-2">
+                <div>
+                  <dt className="flex items-center gap-1.5 text-muted-foreground">
+                    <Satellite className="size-3.5 text-brand" aria-hidden="true" />
+                    GPS (Latitud / Longitud)
+                  </dt>
+                  <dd className="mt-1 text-foreground">
+                    {geo.status === 'ready'
+                      ? `${fmtCoord(geo.latitude)}, ${fmtCoord(geo.longitude)}`
+                      : 'Esperando permiso GPS…'}
+                  </dd>
+                  {geo.status === 'ready' ? (
+                    <span className="mt-0.5 block text-[10px] text-muted-foreground">
+                      {geo.source === 'device'
+                        ? `Dispositivo en vivo${geo.accuracy !== null ? ` · ±${Math.round(geo.accuracy)} m` : ''}`
+                        : 'Coordenadas de planta (Módulo 2)'}
+                    </span>
+                  ) : null}
+                </div>
+
+                <div>
+                  <dt className="flex items-center gap-1.5 text-muted-foreground">
+                    <Clock className="size-3.5 text-brand" aria-hidden="true" />
+                    Reloj UTM en vivo
+                  </dt>
+                  <dd className="mt-1 text-foreground">{liveUtm}</dd>
+                  <span className="mt-0.5 block text-[10px] text-muted-foreground">Sincronización UTC al milisegundo</span>
+                </div>
+
+                <div>
+                  <dt className="flex items-center gap-1.5 text-muted-foreground">
+                    <Network className="size-3.5 text-brand" aria-hidden="true" />
+                    IP de Red Detectada
+                  </dt>
+                  <dd className="mt-1 break-all text-foreground">{liveIp}</dd>
+                  <span className="mt-0.5 block text-[10px] text-muted-foreground">Conexión activa del equipo</span>
+                </div>
+
+                <div>
+                  <dt className="flex items-center gap-1.5 text-muted-foreground">
+                    <Cpu className="size-3.5 text-brand" aria-hidden="true" />
+                    ID de Silicio / Hardware
+                  </dt>
+                  <dd className="mt-1 break-all text-brand">{liveSiliconId}</dd>
+                  <span className="mt-0.5 block text-[10px] text-muted-foreground">Registro físico del dispositivo</span>
+                </div>
+              </dl>
+
+              {geo.status === 'error' ? (
+                <p role="alert" className="mt-3 rounded-md border border-signal-red/40 bg-signal-red/10 px-3 py-2 text-xs leading-relaxed text-foreground">
+                  {geo.message}
+                </p>
+              ) : null}
+            </div>
+
+            <div className="mt-3 flex flex-wrap gap-2">
+              {geo.status !== 'loading' && !deviceReady ? (
+                <Button type="button" variant="outline" size="sm" onClick={captureLiveTelemetry} className="gap-1.5">
+                  <Crosshair aria-hidden="true" /> {geo.status === 'error' ? 'Reintentar permisos en vivo' : 'Usar GPS del dispositivo'}
+                </Button>
+              ) : null}
+              {deviceReady ? (
+                <Button type="button" variant="ghost" size="sm" onClick={captureLiveTelemetry} className="gap-1.5">
+                  <RefreshCw aria-hidden="true" /> Recapturar sensores en vivo
+                </Button>
+              ) : null}
+              {geo.status !== 'loading' && !plantReady && company ? (
+                <Button type="button" variant="ghost" size="sm" onClick={usePlantLocation} className="gap-1.5">
+                  <MapPin aria-hidden="true" /> Usar coordenadas de la planta
+                </Button>
+              ) : null}
+            </div>
+          </section>
+
+          {/* PASO 2: LOTE Y CANTIDAD DE QR A GENERAR */}
           <section aria-labelledby="m5-lote-title" className="rounded-xl border border-border bg-black p-4">
-            <p className="cc-label">Paso 1 · Lote y cantidad</p>
+            <p className="cc-label">Paso 2 · Selección de lote y cantidad de QR</p>
             <h3 id="m5-lote-title" className="mt-1 text-sm font-semibold">
-              ¿Qué lote se va a emitir?
+              ¿Cuántos códigos QR individuales va a emitir?
             </h3>
             <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-[1fr_auto]">
               <div className="flex flex-col gap-1.5">
@@ -280,7 +488,7 @@ export function Module5Panel({ data, mutate, initialBatchId, onGoModule4 }: Prop
               </div>
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="m5-quantity" className="text-xs font-medium text-muted-foreground">
-                  Unidades a generar
+                  Cantidad de QR
                 </label>
                 <input
                   id="m5-quantity"
@@ -290,9 +498,9 @@ export function Module5Panel({ data, mutate, initialBatchId, onGoModule4 }: Prop
                   step={1}
                   value={quantity}
                   onChange={(event) => setQuantity(event.target.value)}
-                  disabled={remaining === 0}
+                  disabled={remaining === 0 || busy}
                   inputMode="numeric"
-                  className="h-9 w-full rounded-md border border-border bg-surface px-2.5 font-mono text-sm text-foreground focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25 disabled:opacity-50 sm:w-24"
+                  className="h-9 w-full rounded-md border border-border bg-surface px-2.5 font-mono text-sm text-foreground focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25 disabled:opacity-50 sm:w-28"
                 />
               </div>
             </div>
@@ -302,93 +510,10 @@ export function Module5Panel({ data, mutate, initialBatchId, onGoModule4 }: Prop
                 restantes {fmtNumber(remaining)}
               </p>
             ) : null}
-            {remaining === 0 ? (
-              <p className="mt-2 text-xs leading-relaxed text-signal-yellow">
-                Este lote ya alcanzó la cantidad planificada. Seleccione otro lote o abra uno nuevo en el Módulo 4.
-              </p>
-            ) : null}
-          </section>
-
-          <section aria-labelledby="m5-geo-title" className="rounded-xl border border-border bg-black p-4">
-            <div className="flex flex-wrap items-start justify-between gap-2">
-              <div>
-                <p className="cc-label">Paso 2 · Ubicación, hora e IP</p>
-                <h3 id="m5-geo-title" className="mt-1 text-sm font-semibold">
-                  Geolocalización de donde se genera el QR
-                </h3>
-              </div>
-              <GeoBadge geo={geo} />
-            </div>
-
-            <div aria-live="polite" className="mt-3">
-              {geo.status === 'loading' ? (
-                <p className="text-xs leading-relaxed text-muted-foreground">
-                  Acepte el permiso de ubicación del navegador. Se solicita una lectura precisa y sin caché para registrar
-                  el punto exacto de emisión.
-                </p>
-              ) : null}
-              {geo.status === 'ready' ? (
-                <dl className="grid grid-cols-1 gap-3 rounded-lg border border-border bg-surface p-3 font-mono text-[11px] sm:grid-cols-2">
-                  <div>
-                    <dt className="text-muted-foreground">Latitud</dt>
-                    <dd className="mt-0.5 text-foreground">{fmtCoord(geo.latitude)}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-muted-foreground">Longitud</dt>
-                    <dd className="mt-0.5 text-foreground">{fmtCoord(geo.longitude)}</dd>
-                  </div>
-                  <div className="sm:col-span-2">
-                    <dt className="text-muted-foreground">Precisión y origen</dt>
-                    <dd className="mt-0.5 text-foreground">
-                      {geo.source === 'device'
-                        ? `GPS del dispositivo${geo.accuracy !== null ? ` · ±${Math.round(geo.accuracy)} m` : ''}`
-                        : 'Coordenadas declaradas en el Módulo 2 · sin GPS del dispositivo'}
-                    </dd>
-                  </div>
-                </dl>
-              ) : null}
-              {geo.status === 'error' ? (
-                <p role="alert" className="rounded-md border border-signal-red/40 bg-signal-red/10 px-3 py-2 text-xs leading-relaxed text-foreground">
-                  {geo.message}
-                </p>
-              ) : null}
-            </div>
-
-            <div className="mt-3 flex flex-wrap gap-2">
-              {geo.status !== 'loading' && !deviceReady ? (
-                <Button type="button" variant="outline" size="sm" onClick={captureDeviceLocation} className="gap-1.5">
-                  <Crosshair aria-hidden="true" /> {geo.status === 'error' ? 'Reintentar GPS' : 'Usar GPS del dispositivo'}
-                </Button>
-              ) : null}
-              {deviceReady ? (
-                <Button type="button" variant="ghost" size="sm" onClick={captureDeviceLocation} className="gap-1.5">
-                  <Crosshair aria-hidden="true" /> Actualizar ubicación
-                </Button>
-              ) : null}
-              {geo.status !== 'loading' && !plantReady && company ? (
-                <Button type="button" variant="ghost" size="sm" onClick={usePlantLocation} className="gap-1.5">
-                  <MapPin aria-hidden="true" /> Usar coordenadas de la planta
-                </Button>
-              ) : null}
-            </div>
-
-            <ul className="mt-4 flex flex-col gap-2 border-t border-border pt-3 text-xs leading-relaxed text-muted-foreground">
-              <li className="flex items-start gap-2">
-                <Clock className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
-                <span>La hora exacta de emisión se sella en el servidor en UTC, con milisegundos de referencia.</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <Network className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
-                <span>La IP pública desde donde se genera el QR se toma de la conexión del equipo emisor.</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <ShieldCheck className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
-                <span>
-                  Si la ubicación del dispositivo queda a más de 500 m de la planta del Módulo 2, el certificado público
-                  se marcará en rojo.
-                </span>
-              </li>
-            </ul>
+            <p className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
+              <ShieldCheck className="size-3.5 shrink-0 text-brand" aria-hidden="true" />
+              Cada QR invocará individualmente una nueva lectura en vivo del Módulo 5 al momento exacto de su emisión.
+            </p>
           </section>
 
           {error ? (
@@ -408,23 +533,22 @@ export function Module5Panel({ data, mutate, initialBatchId, onGoModule4 }: Prop
               className="h-10 gap-2 px-4 text-sm font-semibold"
             >
               <QrCode aria-hidden="true" />
-              {busy ? 'Emitiendo QR…' : 'Generar QR con estos datos'}
+              {busy && emitProgress
+                ? `Capturando Módulo 5 y generando QR ${emitProgress.current} de ${emitProgress.total}…`
+                : 'Generar QR con lectura en vivo'}
             </Button>
-            <p className="max-w-xs text-xs leading-relaxed text-muted-foreground">
-              {geo.status === 'ready'
-                ? 'El QR apuntará al certificado público de cada unidad.'
-                : 'Complete la geolocalización para habilitar la emisión.'}
-            </p>
           </div>
 
           {generated ? (
             <section aria-label="Emisión registrada" className="rounded-xl border border-brand/40 bg-brand/[0.06] p-4">
-              <p className="cc-label text-brand">Emisión registrada · Módulo 5</p>
+              <p className="cc-label text-brand">
+                Emisión registrada · {generated.units.length} QR sellados individualmente
+              </p>
               <dl className="mt-3 grid grid-cols-1 gap-3 font-mono text-[11px] sm:grid-cols-3">
                 <div className="flex items-start gap-2">
                   <Clock className="mt-0.5 size-3.5 shrink-0 text-brand" aria-hidden="true" />
                   <div>
-                    <dt className="text-muted-foreground">Hora exacta (UTC)</dt>
+                    <dt className="text-muted-foreground">Último sello (UTC)</dt>
                     <dd className="mt-0.5 text-foreground">{fmtDateTimeUtc(generated.telemetry.capturedAt)}</dd>
                   </div>
                 </div>
@@ -432,7 +556,7 @@ export function Module5Panel({ data, mutate, initialBatchId, onGoModule4 }: Prop
                   <Network className="mt-0.5 size-3.5 shrink-0 text-brand" aria-hidden="true" />
                   <div>
                     <dt className="text-muted-foreground">IP de emisión</dt>
-                    <dd className="mt-0.5 break-all text-foreground">{generated.telemetry.networkIp || '—'}</dd>
+                    <dd className="mt-0.5 break-all text-foreground">{generated.telemetry.networkIp || liveIp}</dd>
                   </div>
                 </div>
                 <div className="flex items-start gap-2">
@@ -527,17 +651,12 @@ export function Module5Panel({ data, mutate, initialBatchId, onGoModule4 }: Prop
                   <dd className="mt-1 text-muted-foreground">{company?.plantAddress}</dd>
                 </div>
                 <div className="sm:col-span-2">
-                  <dt className="cc-label">Módulo 5 · Telemetría de emisión</dt>
-                  <dd className="mt-1 leading-relaxed text-muted-foreground">
-                    Geolocalización del dispositivo emisor, hora exacta (UTC) e IP pública desde donde se genera el QR. Se
-                    completan al emitir.
+                  <dt className="cc-label">Módulo 5 · Telemetría en vivo</dt>
+                  <dd className="mt-1 font-mono text-[11px] text-brand">
+                    Silicio: {liveSiliconId} · IP: {liveIp}
                   </dd>
                 </div>
               </dl>
-              <p className="mt-4 rounded-lg border border-border bg-surface px-3 py-2 text-[11px] leading-relaxed text-muted-foreground">
-                El certificado público muestra solo los datos de estos módulos y la foto del producto. No se publican
-                fotos de DNI, selfies, documentación de designación ni datos del Módulo 1.
-              </p>
             </>
           ) : (
             <p className="mt-3 text-sm text-muted-foreground">Seleccione un lote para ver el contenido del QR.</p>
@@ -547,3 +666,4 @@ export function Module5Panel({ data, mutate, initialBatchId, onGoModule4 }: Prop
     </Panel>
   )
 }
+

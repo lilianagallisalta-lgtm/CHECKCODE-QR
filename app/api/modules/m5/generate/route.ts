@@ -37,11 +37,22 @@ export async function POST(request: NextRequest) {
     const longitude = locationSource === 'DEVICE' ? requireCoordinate(body.longitude, 'Longitud', -180, 180) : null
     const accuracyM = locationSource === 'DEVICE' ? optionalAccuracy(body.accuracy) : null
 
+    const piSiliconSerial =
+      typeof body.piSiliconSerial === 'string' && body.piSiliconSerial.trim().length > 0
+        ? body.piSiliconSerial.trim()
+        : null
+    const utmTimestamp =
+      typeof body.utmTimestamp === 'string' && body.utmTimestamp.trim().length > 0
+        ? body.utmTimestamp.trim()
+        : null
+
     const result = await generateWebUnits({
       companyId: auth.companyId,
       batchId,
       quantity,
       clientIp: getClientIp(request),
+      piSiliconSerial,
+      utmTimestamp,
       location: { source: locationSource, latitude, longitude, accuracyM },
     })
 
@@ -55,3 +66,4 @@ export async function POST(request: NextRequest) {
     return errorResponse(error)
   }
 }
+

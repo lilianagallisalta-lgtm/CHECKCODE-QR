@@ -63,6 +63,8 @@ export async function generateWebUnits(input: {
   batchId: number
   quantity: number
   clientIp: string | null
+  piSiliconSerial?: string | null
+  utmTimestamp?: string | null
   location: {
     source: LocationSource
     latitude: number | null
@@ -100,9 +102,25 @@ export async function generateWebUnits(input: {
       throw new ApiError(400, `La cantidad solicitada supera las unidades restantes del lote (${remaining}).`)
     }
 
-    const serial = batch.authorized_pi_serial ? String(batch.authorized_pi_serial) : WEB_PENDING_SERIAL
-    const now = new Date()
-    const createdMonth = monthStartOf(now)
+    // Prioriza el serial físico de la línea; si no existe, usa el ID de silicio capturado en vivo por el dispositivo
+    const liveSerial =
+      typeof input.piSiliconSerial === 'string' && input.piSiliconSerial.trim().length > 0
+        ? input.piSiliconSerial.trim().slice(0, 64)
+        : null
+    const serial = batch.authorized_pi_serial
+      ? String(batch.authorized_pi_serial)
+      : liveSerial || WEB_PENDING_SERIAL
+
+    // Usa la marca temporal UTM exacta enviada al generar cada QR (o la hora UTC del servidor)
+    let stampedAt = new Date()
+    if (input.utmTimestamp) {
+      const parsed = toUtcDate(input.utmTimestamp)
+      if (Number.isFinite(parsed.getTime())) {
+        stampedAt = parsed
+      }
+    }
+
+    const createdMonth = monthStartOf(stampedAt)
     const plantLat = batch.plant_lat === null || batch.plant_lat === undefined ? null : Number(batch.plant_lat)
     const plantLng = batch.plant_lng === null || batch.plant_lng === undefined ? null : Number(batch.plant_lng)
     const useDeviceLocation = input.location.source === 'DEVICE'
@@ -122,7 +140,7 @@ export async function generateWebUnits(input: {
       input.batchId,
       code,
       serial,
-      now,
+      stampedAt,
       gpsLat,
       gpsLng,
       input.location.source,
@@ -149,14 +167,14 @@ export async function generateWebUnits(input: {
       emitted: emitted + codes.length,
       hardwarePending: serial === WEB_PENDING_SERIAL,
       telemetry: {
-        capturedAt: now.toISOString(),
+        capturedAt: stampedAt.toISOString(),
         networkIp: input.clientIp,
         gpsLat,
         gpsLng,
         gpsSource: input.location.source,
         geoAccuracyM: accuracyM,
       },
-      units: codes.map((code) => ({ code, piSiliconSerial: serial, utmTimestamp: now.toISOString() })),
+      units: codes.map((code) => ({ code, piSiliconSerial: serial, utmTimestamp: stampedAt.toISOString() })),
     }
   })
 }

@@ -1,8 +1,8 @@
 'use client'
 
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, UserPlus } from 'lucide-react'
 import { useRouter } from 'next/navigation'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import useSWR from 'swr'
 import { DbErrorNotice } from '@/components/DbErrorNotice'
 import { Button } from '@/components/ui/button'
@@ -30,10 +30,52 @@ export function LoginForm() {
   const { data: init } = useSWR<InitResponse>('/api/system/init', fetchInit, { revalidateOnFocus: false })
   const [username, setUsername] = useState('')
   const [code, setCode] = useState('')
+  const [generatedCreds, setGeneratedCreds] = useState<{ username: string; tempCode: string } | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [generating, setGenerating] = useState(false)
 
-  const initialAdmin = init?.initialAdmin ?? null
+  // Autollenado automático si es el primer acceso inicial del sistema
+  useEffect(() => {
+    if (init?.initialAdmin && !username && !code) {
+      setUsername(init.initialAdmin.username)
+      setCode(init.initialAdmin.tempCode)
+      setGeneratedCreds(init.initialAdmin)
+    }
+  }, [init?.initialAdmin])
+
+  async function handleGenerateNewUser() {
+    setError(null)
+    setGenerating(true)
+    try {
+      const response = await fetch('/api/auth/new-user', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username }),
+      })
+      const data = (await response.json()) as {
+        ok?: boolean
+        username?: string
+        tempCode?: string
+        error?: string
+      }
+
+      if (!response.ok || !data.username || !data.tempCode) {
+        setError(data.error || 'No se pudo generar el código provisorio.')
+        setGenerating(false)
+        return
+      }
+
+      // Autollenado inmediato en la carátula
+      setUsername(data.username)
+      setCode(data.tempCode)
+      setGeneratedCreds({ username: data.username, tempCode: data.tempCode })
+    } catch {
+      setError('Error de red al generar el nuevo usuario.')
+    } finally {
+      setGenerating(false)
+    }
+  }
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -71,7 +113,7 @@ export function LoginForm() {
             spellCheck={false}
             value={username}
             onChange={(event) => setUsername(event.target.value)}
-            placeholder="admin"
+            placeholder="Escriba un usuario o genere uno nuevo"
             required
           />
         </Field>
@@ -79,7 +121,7 @@ export function LoginForm() {
           <TextInput
             id="code"
             name="code"
-            type="password"
+            type="text"
             autoComplete="current-password"
             value={code}
             onChange={(event) => setCode(event.target.value)}
@@ -102,6 +144,17 @@ export function LoginForm() {
           {busy ? 'Verificando…' : 'Ingresar'}
           <ArrowRight aria-hidden="true" />
         </Button>
+
+        <Button
+          type="button"
+          variant="outline"
+          disabled={generating || busy || init?.ok === false}
+          onClick={handleGenerateNewUser}
+          className="h-10 w-full gap-2 border-brand/40 text-xs font-medium text-brand hover:bg-brand/10"
+        >
+          <UserPlus className="h-4 w-4" aria-hidden="true" />
+          {generating ? 'Generando código provisorio…' : 'Nuevo usuario: Generar código temporario'}
+        </Button>
       </form>
 
       {init && init.ok === false ? (
@@ -110,32 +163,21 @@ export function LoginForm() {
         </div>
       ) : null}
 
-      {initialAdmin ? (
+      {generatedCreds ? (
         <div className="mt-6 rounded-xl border border-dashed border-brand/50 bg-brand/[0.06] p-4">
-          <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-brand">Acceso inicial generado</p>
-          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-            Se creó automáticamente el usuario administrador en TiDB Cloud. Estas credenciales provisorias se
-            invalidan al definir la contraseña personal luego del Módulo 1.
+          <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-brand">
+            Código temporario generado y autollenado
+          </p>
+          <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+            Credenciales listas para el primer ingreso. Se invalidarán automáticamente cuando defina su contraseña
+            personal luego del Módulo 1.
           </p>
           <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 font-mono text-sm">
-            <dt className="text-muted-foreground">Usuario</dt>
-            <dd className="text-foreground">{initialAdmin.username}</dd>
-            <dt className="text-muted-foreground">Código</dt>
-            <dd className="select-all text-brand">{initialAdmin.tempCode}</dd>
+            <dt className="text-muted-foreground">Usuario:</dt>
+            <dd className="text-foreground">{generatedCreds.username}</dd>
+            <dt className="text-muted-foreground">Código:</dt>
+            <dd className="select-all font-bold text-brand">{generatedCreds.tempCode}</dd>
           </dl>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            className="mt-3"
-            onClick={() => {
-              setUsername(initialAdmin.username)
-              setCode(initialAdmin.tempCode)
-              setError(null)
-            }}
-          >
-            Completar credenciales
-          </Button>
         </div>
       ) : null}
     </div>
