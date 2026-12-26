@@ -138,7 +138,7 @@ export function VerificationResultView({ result }: { result: VerifyResult }) {
 
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 px-5 py-3 font-mono text-[11px] text-muted-foreground sm:px-6">
           <span>
-            Código <span className="text-foreground">{result.code || '—'}</span>
+            Código <span className="text-foreground">{result.code || '�"'}</span>
           </span>
           <span>Consulta: {fmtDateTimeUtc(result.checkedAt)}</span>
         </div>
@@ -190,7 +190,7 @@ export function VerificationResultView({ result }: { result: VerifyResult }) {
               <InfoRow
                 icon={Calendar}
                 label="Elaboración y vencimiento"
-                value={`${fmtDate(certificate.manufactureDate)} → ${fmtDate(certificate.expirationDate)}`}
+                value={`${fmtDate(certificate.manufactureDate)} �' ${fmtDate(certificate.expirationDate)}`}
                 sub="Vigencia declarada por el fabricante en el Módulo 4"
               />
               <InfoRow
@@ -258,7 +258,7 @@ export function VerificationResultView({ result }: { result: VerifyResult }) {
                 <div>
                   <dt className="text-muted-foreground">IP desde donde se generó el QR</dt>
                   <dd className="text-foreground">
-                    {certificate.networkIp || '—'} ·{' '}
+                    {certificate.networkIp || '�"'} ·{' '}
                     {certificate.source === 'EDGE' ? 'Nodo Edge Raspberry Pi' : 'Emisión web'}
                   </dd>
                 </div>

@@ -17,7 +17,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: 'CHECKCODE — Trazabilidad industrial verificable',
+    default: 'CHECKCODE �" Trazabilidad industrial verificable',
     template: '%s · CHECKCODE',
   },
   description:

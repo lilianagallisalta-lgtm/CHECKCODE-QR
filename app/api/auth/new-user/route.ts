@@ -1,16 +1,17 @@
 import crypto from 'crypto'
 import type { RowDataPacket } from 'mysql2/promise'
 import { NextResponse, type NextRequest } from 'next/server'
-import { ApiError, assertSameOrigin, errorResponse, readJsonBody } from '@/lib/api'
+import { assertSameOrigin, errorResponse, readJsonBody } from '@/lib/api'
 import { hashSecret } from '@/lib/crypto'
 import { query } from '@/lib/db'
+import { ApiError } from '@/lib/errors'
 import { ensureSystemReady } from '@/lib/init-db'
 import { sanitizeUsername } from '@/lib/validation'
 
 function generateTempCode(): string {
   const part1 = crypto.randomBytes(2).toString('hex').toUpperCase()
   const part2 = crypto.randomBytes(2).toString('hex').toUpperCase()
-  return `CC-${part1}-${part2}`
+  return 'CC-' + part1 + '-' + part2
 }
 
 export async function POST(request: NextRequest) {
@@ -27,8 +28,8 @@ export async function POST(request: NextRequest) {
 
     const rawUser =
       typeof body.username === 'string' && body.username.trim().length > 0
-        ? body.username.trim()
-        : `operador_${crypto.randomBytes(2).toString('hex')}`
+        ? body.username.trim().toLowerCase().replace(/\s+/g, '_')
+        : 'operador_' + crypto.randomBytes(2).toString('hex')
 
     const username = sanitizeUsername(rawUser)
 
@@ -38,9 +39,8 @@ export async function POST(request: NextRequest) {
     )
 
     if (existing.length > 0) {
-      throw new ApiError(
-        409,
-        `El usuario "${username}" ya existe. Ingrese su clave o escriba otro nombre de usuario nuevo.`,
+      throw new ApiError( 409,
+        'El usuario "' + username + '" ya existe. Ingrese su clave o escriba otro nombre de usuario nuevo.',
       )
     }
 
@@ -48,8 +48,7 @@ export async function POST(request: NextRequest) {
     const tempCodeHash = hashSecret(tempCode)
 
     await query(
-      `INSERT INTO users (username, temp_code_hash, must_change_password)
-       VALUES (?, ?, 1)`,
+      'INSERT INTO users (username, temp_code_hash, must_change_password) VALUES (?, ?, 1)',
       [username, tempCodeHash],
     )
 

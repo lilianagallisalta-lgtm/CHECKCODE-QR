@@ -73,7 +73,6 @@ function geoErrorMessage(error: GeolocationPositionError): string {
   return 'No se pudo obtener la geolocalización del dispositivo. Reintente o use las coordenadas de la planta.'
 }
 
-// Calcula un identificador único de silicio/hardware del dispositivo emisor en vivo
 async function computeDeviceSiliconId(lineSerial?: string | null): Promise<string> {
   if (lineSerial && lineSerial !== 'PENDING-HW-WEB-MODE' && lineSerial.trim().length > 0) {
     return lineSerial.trim()
@@ -82,11 +81,12 @@ async function computeDeviceSiliconId(lineSerial?: string | null): Promise<strin
     return 'DEV-SILICON-WEB-01'
   }
   const nav = window.navigator as Navigator & { deviceMemory?: number }
+  const screenRes = (window.screen?.width || 0) + 'x' + (window.screen?.height || 0) + 'x' + (window.screen?.colorDepth || 0)
   const rawHardware = [
     nav.platform || 'unknown-platform',
     String(nav.hardwareConcurrency || 0),
     String(nav.deviceMemory || 0),
-    `${window.screen?.width || 0}x${window.screen?.height || 0}x${window.screen?.colorDepth || 0}`,
+    screenRes,
     Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
   ].join('|')
 
@@ -95,7 +95,7 @@ async function computeDeviceSiliconId(lineSerial?: string | null): Promise<strin
     .map((b) => b.toString(16).padStart(2, '0'))
     .join('')
     .toUpperCase()
-  return `DEV-${hex.slice(0, 16)}`
+  return 'DEV-' + hex.slice(0, 16)
 }
 
 function GeoBadge({ geo }: { geo: GeoState }) {
@@ -136,13 +136,11 @@ export function Module5Panel({ data, mutate, initialBatchId, onGoModule4 }: Prop
   const [batchId, setBatchId] = useState<number | null>(() => resolveBatchId(batches, initialBatchId))
   const [quantity, setQuantity] = useState('1')
 
-  // Estado en vivo de los 4 sensores del Módulo 5
   const [geo, setGeo] = useState<GeoState>({ status: 'loading' })
   const [liveUtm, setLiveUtm] = useState<string>(() => new Date().toISOString())
   const [liveIp, setLiveIp] = useState<string>('Detectando IP…')
   const [liveSiliconId, setLiveSiliconId] = useState<string>('Leyendo silicio…')
 
-  // Progreso de emisión individual por cada QR
   const [generated, setGenerated] = useState<{ units: GeneratedQr[]; telemetry: EmissionTelemetry } | null>(null)
   const [busy, setBusy] = useState(false)
   const [emitProgress, setEmitProgress] = useState<{ current: number; total: number } | null>(null)
@@ -155,7 +153,6 @@ export function Module5Panel({ data, mutate, initialBatchId, onGoModule4 }: Prop
   const deviceReady = geo.status === 'ready' && geo.source === 'device'
   const plantReady = geo.status === 'ready' && geo.source === 'plant'
 
-  // Reloj UTM corriendo en vivo al milisegundo en pantalla
   useEffect(() => {
     const timer = window.setInterval(() => {
       setLiveUtm(new Date().toISOString())
@@ -163,7 +160,6 @@ export function Module5Panel({ data, mutate, initialBatchId, onGoModule4 }: Prop
     return () => window.clearInterval(timer)
   }, [])
 
-  // Captura automática en vivo de GPS, IP e ID de Silicio
   const captureLiveTelemetry = useCallback(async () => {
     setLiveIp('Detectando IP…')
     fetch('/api/system/telemetry', { cache: 'no-store' })
@@ -225,7 +221,6 @@ export function Module5Panel({ data, mutate, initialBatchId, onGoModule4 }: Prop
     captureLiveTelemetry()
   }, [batchId, captureLiveTelemetry])
 
-  // Lectura puntual de GPS para cada QR generado individualmente
   function getFreshPosition(): Promise<{ latitude: number; longitude: number; accuracy: number | null }> {
     return new Promise((resolve) => {
       if (geo.status === 'ready' && geo.source === 'plant') {
@@ -256,7 +251,6 @@ export function Module5Panel({ data, mutate, initialBatchId, onGoModule4 }: Prop
     })
   }
 
-  // Genera cada QR invocando en vivo los datos del Módulo 5 por cada unidad
   async function generate() {
     setError(null)
     if (!selectedBatch) {
@@ -279,7 +273,6 @@ export function Module5Panel({ data, mutate, initialBatchId, onGoModule4 }: Prop
       for (let i = 1; i <= totalToGenerate; i++) {
         setEmitProgress({ current: i, total: totalToGenerate })
 
-        // Captura fresca en vivo de GPS y reloj UTM en el instante exacto de este QR
         const freshCoords = await getFreshPosition()
         const instantUtm = new Date().toISOString()
         setLiveUtm(instantUtm)
@@ -301,7 +294,7 @@ export function Module5Panel({ data, mutate, initialBatchId, onGoModule4 }: Prop
 
         const payload = (await readJsonResponse(response)) as EmissionResponse & { error?: string }
         if (!response.ok) {
-          setError(errorMessageFrom(payload, `Error al generar el QR ${i} de ${totalToGenerate}.`))
+          setError(errorMessageFrom(payload, 'Error al generar el QR ' + i + ' de ' + totalToGenerate + '.'))
           break
         }
 
@@ -357,6 +350,19 @@ export function Module5Panel({ data, mutate, initialBatchId, onGoModule4 }: Prop
     )
   }
 
+  const deviceGeoLabel =
+    geo.status === 'ready'
+      ? geo.source === 'device'
+        ? 'Dispositivo en vivo' + (geo.accuracy !== null ? ' · ±' + Math.round(geo.accuracy) + ' m' : '')
+        : 'Coordenadas de planta (Módulo 2)'
+      : ''
+
+  const emittedGeoLabel =
+    generated && generated.telemetry.gpsSource === 'DEVICE'
+      ? 'GPS del dispositivo' +
+        (generated.telemetry.geoAccuracyM !== null ? ' · ±' + Math.round(generated.telemetry.geoAccuracyM) + ' m' : '')
+      : 'Planta del Módulo 2'
+
   return (
     <Panel>
       <PanelHeader
@@ -367,7 +373,6 @@ export function Module5Panel({ data, mutate, initialBatchId, onGoModule4 }: Prop
 
       <div className="grid grid-cols-1 gap-5 p-5 lg:grid-cols-[1.05fr_0.95fr]">
         <div className="flex min-w-0 flex-col gap-5">
-          {/* PASO 1: CAPTURA EN VIVO DEL MÓDULO 5 AL INGRESAR */}
           <section aria-labelledby="m5-geo-title" className="rounded-xl border border-brand/40 bg-black p-4">
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div>
@@ -394,15 +399,11 @@ export function Module5Panel({ data, mutate, initialBatchId, onGoModule4 }: Prop
                   </dt>
                   <dd className="mt-1 text-foreground">
                     {geo.status === 'ready'
-                      ? `${fmtCoord(geo.latitude)}, ${fmtCoord(geo.longitude)}`
+                      ? fmtCoord(geo.latitude) + ', ' + fmtCoord(geo.longitude)
                       : 'Esperando permiso GPS…'}
                   </dd>
                   {geo.status === 'ready' ? (
-                    <span className="mt-0.5 block text-[10px] text-muted-foreground">
-                      {geo.source === 'device'
-                        ? `Dispositivo en vivo${geo.accuracy !== null ? ` · ±${Math.round(geo.accuracy)} m` : ''}`
-                        : 'Coordenadas de planta (Módulo 2)'}
-                    </span>
+                    <span className="mt-0.5 block text-[10px] text-muted-foreground">{deviceGeoLabel}</span>
                   ) : null}
                 </div>
 
@@ -460,7 +461,6 @@ export function Module5Panel({ data, mutate, initialBatchId, onGoModule4 }: Prop
             </div>
           </section>
 
-          {/* PASO 2: LOTE Y CANTIDAD DE QR A GENERAR */}
           <section aria-labelledby="m5-lote-title" className="rounded-xl border border-border bg-black p-4">
             <p className="cc-label">Paso 2 · Selección de lote y cantidad de QR</p>
             <h3 id="m5-lote-title" className="mt-1 text-sm font-semibold">
@@ -480,7 +480,7 @@ export function Module5Panel({ data, mutate, initialBatchId, onGoModule4 }: Prop
                     const batchRemaining = Math.max(0, batch.plannedQuantity - batch.emittedCount)
                     return (
                       <option key={batch.id} value={batch.id}>
-                        Lote {batch.batchNumber} · {batch.productName} · restan {fmtNumber(batchRemaining)}
+                        {'Lote ' + batch.batchNumber + ' · ' + batch.productName + ' · restan ' + fmtNumber(batchRemaining)}
                       </option>
                     )
                   })}
@@ -534,7 +534,7 @@ export function Module5Panel({ data, mutate, initialBatchId, onGoModule4 }: Prop
             >
               <QrCode aria-hidden="true" />
               {busy && emitProgress
-                ? `Capturando Módulo 5 y generando QR ${emitProgress.current} de ${emitProgress.total}…`
+                ? 'Capturando Módulo 5 y generando QR ' + emitProgress.current + ' de ' + emitProgress.total + '…'
                 : 'Generar QR con lectura en vivo'}
             </Button>
           </div>
@@ -565,15 +565,7 @@ export function Module5Panel({ data, mutate, initialBatchId, onGoModule4 }: Prop
                     <dt className="text-muted-foreground">Coordenadas registradas</dt>
                     <dd className="mt-0.5 text-foreground">
                       {fmtCoord(generated.telemetry.gpsLat)}, {fmtCoord(generated.telemetry.gpsLng)}
-                      <span className="block text-[10px] text-muted-foreground">
-                        {generated.telemetry.gpsSource === 'DEVICE'
-                          ? `GPS del dispositivo${
-                              generated.telemetry.geoAccuracyM !== null
-                                ? ` · ±${Math.round(generated.telemetry.geoAccuracyM)} m`
-                                : ''
-                            }`
-                          : 'Planta del Módulo 2'}
-                      </span>
+                      <span className="block text-[10px] text-muted-foreground">{emittedGeoLabel}</span>
                     </dd>
                   </div>
                 </div>
@@ -592,14 +584,14 @@ export function Module5Panel({ data, mutate, initialBatchId, onGoModule4 }: Prop
             <>
               <img
                 src={selectedBatch.productPhotoUrl}
-                alt={`Fotografía del producto ${selectedBatch.productName}`}
+                alt={'Fotografía del producto ' + selectedBatch.productName}
                 className="mt-3 aspect-[16/10] w-full rounded-lg border border-border object-cover"
               />
               <div className="mt-3 flex items-start gap-2">
                 <Building2 className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
                 <div className="min-w-0">
                   <p className="cc-label">Módulo 2 · Fabricante</p>
-                  <p className="mt-0.5 text-sm text-foreground">{company?.tradeName || '—'}</p>
+                  <p className="mt-0.5 text-sm text-foreground">{company?.tradeName || '�"'}</p>
                   <p className="text-xs leading-relaxed text-muted-foreground">{company?.legalName}</p>
                 </div>
               </div>
@@ -608,7 +600,7 @@ export function Module5Panel({ data, mutate, initialBatchId, onGoModule4 }: Prop
                 <p className="mt-1 text-base font-semibold tracking-tight text-foreground">{selectedBatch.productName}</p>
                 <p className="mt-0.5 font-mono text-[11px] text-muted-foreground">
                   SKU {selectedBatch.productSku}
-                  {selectedLine ? ` · ${selectedLine.machineCode}` : ''}
+                  {selectedLine ? ' · ' + selectedLine.machineCode : ''}
                 </p>
                 {selectedLine ? (
                   <>
@@ -616,7 +608,7 @@ export function Module5Panel({ data, mutate, initialBatchId, onGoModule4 }: Prop
                     <ul className="mt-2 flex flex-wrap gap-1.5">
                       {selectedLine.productComponents.map((component, index) => (
                         <li
-                          key={`${component}-${index}`}
+                          key={component + '-' + index}
                           className="rounded-full border border-border bg-surface px-2 py-0.5 text-[11px] text-foreground/90"
                         >
                           {component}
@@ -631,7 +623,7 @@ export function Module5Panel({ data, mutate, initialBatchId, onGoModule4 }: Prop
                   <dt className="cc-label">Módulo 4 · Lote</dt>
                   <dd className="mt-1 font-mono text-[11px] text-foreground">{selectedBatch.batchNumber}</dd>
                   <dd className="mt-0.5 font-mono text-[10px] text-muted-foreground">
-                    {fmtDate(selectedBatch.manufactureDate)} → {fmtDate(selectedBatch.expirationDate)}
+                    {fmtDate(selectedBatch.manufactureDate)} �' {fmtDate(selectedBatch.expirationDate)}
                   </dd>
                 </div>
                 <div>

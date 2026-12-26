@@ -57,13 +57,13 @@ export function LoginForm() {
       try {
         data = JSON.parse(rawText)
       } catch {
-        setError(`Error del servidor (${response.status}): verifique que la ruta /api/auth/new-user esté subida a GitHub.`)
+        setError('Error del servidor (' + response.status + '): verifique el despliegue.')
         setGenerating(false)
         return
       }
 
       if (!response.ok || !data.username || !data.tempCode) {
-        setError(data.error || `No se pudo generar el código provisorio (${response.status}).`)
+        setError(data.error || 'No se pudo generar el código provisorio (' + response.status + ').')
         setGenerating(false)
         return
       }
@@ -72,7 +72,7 @@ export function LoginForm() {
       setCode(data.tempCode)
       setGeneratedCreds({ username: data.username, tempCode: data.tempCode })
     } catch (err) {
-      setError(err instanceof Error ? `Error: ${err.message}` : 'Error de red al generar el nuevo usuario.')
+      setError(err instanceof Error ? 'Error: ' + err.message : 'Error de red al generar el nuevo usuario.')
     } finally {
       setGenerating(false)
     }

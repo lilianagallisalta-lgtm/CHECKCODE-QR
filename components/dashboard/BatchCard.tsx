@@ -67,9 +67,9 @@ export function BatchCard({ batch, mutate, onGoEmission }: Props) {
           <div className="flex items-start gap-2">
             <CalendarClock className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
             <div>
-              <dt className="cc-label">ElaboraciÃ³n â†’ Vencimiento</dt>
+              <dt className="cc-label">ElaboraciÃ³n â†' Vencimiento</dt>
               <dd className="mt-0.5 font-mono text-[11px] text-foreground">
-                {fmtDate(batch.manufactureDate)} â†’ {fmtDate(batch.expirationDate)}
+                {fmtDate(batch.manufactureDate)} â†' {fmtDate(batch.expirationDate)}
               </dd>
             </div>
           </div>
@@ -162,7 +162,7 @@ export function BatchCard({ batch, mutate, onGoEmission }: Props) {
                         <td className="px-3 py-2 font-mono text-[10px] text-muted-foreground">
                           {unit.piSiliconSerial === 'PENDING-HW-WEB-MODE' ? 'PENDING-HW-WEB' : unit.piSiliconSerial}
                           <br />
-                          {unit.networkIp || 'â€”'}
+                          {unit.networkIp || 'â€"'}
                         </td>
                         <td className="px-3 py-2">
                           <span

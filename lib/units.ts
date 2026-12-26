@@ -9,12 +9,12 @@ export const WEB_PENDING_SERIAL = 'PENDING-HW-WEB-MODE'
 export function toUtcDate(value: Date | string): Date {
   if (value instanceof Date) return value
   const normalized = value.includes('T') ? value : value.replace(' ', 'T')
-  return new Date(normalized.endsWith('Z') ? normalized : `${normalized}Z`)
+  return new Date(normalized.endsWith('Z') ? normalized : normalized + 'Z')
 }
 
 export function monthStartOf(value: Date | string): string {
   const date = toUtcDate(value)
-  return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, '0')}-01`
+  return date.getUTCFullYear() + '-' + String(date.getUTCMonth() + 1).padStart(2, '0') + '-01'
 }
 
 export type GeneratedUnit = {
@@ -76,13 +76,7 @@ export async function generateWebUnits(input: {
 
   return withTransaction(async (connection) => {
     const [batchRows] = await connection.query<RowDataPacket[]>(
-      `SELECT b.id, b.planned_quantity, b.batch_number, b.company_id,
-              l.authorized_pi_serial, l.product_name, c.plant_lat, c.plant_lng
-       FROM production_batches b
-       INNER JOIN production_lines l ON l.id = b.line_id
-       INNER JOIN companies c ON c.id = b.company_id
-       WHERE b.id = ? AND b.company_id = ?
-       LIMIT 1`,
+      'SELECT b.id, b.planned_quantity, b.batch_number, b.company_id, l.authorized_pi_serial, l.product_name, c.plant_lat, c.plant_lng FROM production_batches b INNER JOIN production_lines l ON l.id = b.line_id INNER JOIN companies c ON c.id = b.company_id WHERE b.id = ? AND b.company_id = ? LIMIT 1',
       [input.batchId, input.companyId],
     )
     if (batchRows.length === 0) throw new ApiError(404, 'Lote no encontrado.')
@@ -96,13 +90,12 @@ export async function generateWebUnits(input: {
     const planned = Number(batch.planned_quantity)
     const remaining = planned - emitted
     if (remaining <= 0) {
-      throw new ApiError(409, `El lote ${batch.batch_number} ya alcanzó la cantidad planificada (${planned} unidades).`)
+      throw new ApiError(409, 'El lote ' + batch.batch_number + ' ya alcanzó la cantidad planificada (' + planned + ' unidades).')
     }
     if (input.quantity > remaining) {
-      throw new ApiError(400, `La cantidad solicitada supera las unidades restantes del lote (${remaining}).`)
+      throw new ApiError(400, 'La cantidad solicitada supera las unidades restantes del lote (' + remaining + ').')
     }
 
-    // Prioriza el serial físico de la línea; si no existe, usa el ID de silicio capturado en vivo por el dispositivo
     const liveSerial =
       typeof input.piSiliconSerial === 'string' && input.piSiliconSerial.trim().length > 0
         ? input.piSiliconSerial.trim().slice(0, 64)
@@ -111,7 +104,6 @@ export async function generateWebUnits(input: {
       ? String(batch.authorized_pi_serial)
       : liveSerial || WEB_PENDING_SERIAL
 
-    // Usa la marca temporal UTM exacta enviada al generar cada QR (o la hora UTC del servidor)
     let stampedAt = new Date()
     if (input.utmTimestamp) {
       const parsed = toUtcDate(input.utmTimestamp)
@@ -152,10 +144,7 @@ export async function generateWebUnits(input: {
     ])
 
     await connection.query<ResultSetHeader>(
-      `INSERT INTO qr_units
-         (batch_id, code, pi_silicon_serial, utm_timestamp, gps_lat, gps_lng, gps_source, geo_accuracy_m, network_ip,
-          unit_status, source, created_month)
-       VALUES ?`,
+      'INSERT INTO qr_units (batch_id, code, pi_silicon_serial, utm_timestamp, gps_lat, gps_lng, gps_source, geo_accuracy_m, network_ip, unit_status, source, created_month) VALUES ?',
       [rows],
     )
 
