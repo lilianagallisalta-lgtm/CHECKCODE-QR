@@ -16,24 +16,32 @@ function generateTempCode(): string {
 export async function POST(request: NextRequest) {
   try {
     assertSameOrigin(request)
-    const body = await readJsonBody(request)
+    let body: Record<string, unknown> = {}
+    try {
+      body = await readJsonBody(request)
+    } catch {
+      body = {}
+    }
+
     await ensureSystemReady()
 
-    // Si el usuario escribió un nombre deseado lo usamos; si no, generamos uno único automático
-    const rawUser = typeof body.username === 'string' && body.username.trim().length > 0
-      ? body.username.trim()
-      : `operador_${crypto.randomBytes(2).toString('hex')}`
+    const rawUser =
+      typeof body.username === 'string' && body.username.trim().length > 0
+        ? body.username.trim()
+        : `operador_${crypto.randomBytes(2).toString('hex')}`
 
     const username = sanitizeUsername(rawUser)
 
-    // Verificar si el usuario ya existe en TiDB Cloud
     const existing = await query<RowDataPacket[]>(
       'SELECT id FROM users WHERE username = ? LIMIT 1',
       [username],
     )
 
     if (existing.length > 0) {
-      throw new ApiError(409, `El usuario "${username}" ya existe. Ingrese su clave o elija otro nombre de usuario nuevo.`)
+      throw new ApiError(
+        409,
+        `El usuario "${username}" ya existe. Ingrese su clave o escriba otro nombre de usuario nuevo.`,
+      )
     }
 
     const tempCode = generateTempCode()
@@ -45,11 +53,13 @@ export async function POST(request: NextRequest) {
       [username, tempCodeHash],
     )
 
-    return NextResponse.json({
+    const response = NextResponse.json({
       ok: true,
       username,
       tempCode,
     })
+    response.headers.set('Cache-Control', 'no-store')
+    return response
   } catch (error) {
     return errorResponse(error)
   }

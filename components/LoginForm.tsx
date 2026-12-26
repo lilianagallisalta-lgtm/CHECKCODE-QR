@@ -35,7 +35,6 @@ export function LoginForm() {
   const [busy, setBusy] = useState(false)
   const [generating, setGenerating] = useState(false)
 
-  // Autollenado automático si es el primer acceso inicial del sistema
   useEffect(() => {
     if (init?.initialAdmin && !username && !code) {
       setUsername(init.initialAdmin.username)
@@ -53,25 +52,27 @@ export function LoginForm() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username }),
       })
-      const data = (await response.json()) as {
-        ok?: boolean
-        username?: string
-        tempCode?: string
-        error?: string
-      }
-
-      if (!response.ok || !data.username || !data.tempCode) {
-        setError(data.error || 'No se pudo generar el código provisorio.')
+      const rawText = await response.text()
+      let data: { ok?: boolean; username?: string; tempCode?: string; error?: string } = {}
+      try {
+        data = JSON.parse(rawText)
+      } catch {
+        setError(`Error del servidor (${response.status}): verifique que la ruta /api/auth/new-user esté subida a GitHub.`)
         setGenerating(false)
         return
       }
 
-      // Autollenado inmediato en la carátula
+      if (!response.ok || !data.username || !data.tempCode) {
+        setError(data.error || `No se pudo generar el código provisorio (${response.status}).`)
+        setGenerating(false)
+        return
+      }
+
       setUsername(data.username)
       setCode(data.tempCode)
       setGeneratedCreds({ username: data.username, tempCode: data.tempCode })
-    } catch {
-      setError('Error de red al generar el nuevo usuario.')
+    } catch (err) {
+      setError(err instanceof Error ? `Error: ${err.message}` : 'Error de red al generar el nuevo usuario.')
     } finally {
       setGenerating(false)
     }
