@@ -40,7 +40,7 @@ export function QrSheet({ units, onClose }: { units: GeneratedQr[]; onClose?: ()
   return (
     <div className="mt-4 rounded-xl border border-border bg-surface/60 p-3">
       <div className="no-print mb-3 flex flex-wrap items-center justify-between gap-2">
-        <p className="cc-label">Códigos emitidos · {units.length}</p>
+        <p className="cc-label">CÃ³digos emitidos Â· {units.length}</p>
         <div className="flex gap-2">
           <Button type="button" variant="outline" size="sm" onClick={() => window.print()} className="gap-1.5">
             <Printer aria-hidden="true" /> Imprimir hoja
@@ -67,7 +67,7 @@ export function QrSheet({ units, onClose }: { units: GeneratedQr[]; onClose?: ()
                 </span>
               </div>
               {dataUrl ? (
-                <img src={dataUrl} alt={`Código QR con identificador ${unit.code}`} className="aspect-square w-full" />
+                <img src={dataUrl} alt={`CÃ³digo QR con identificador ${unit.code}`} className="aspect-square w-full" />
               ) : (
                 <div className="aspect-square w-full animate-pulse rounded bg-black/10" aria-hidden="true" />
               )}

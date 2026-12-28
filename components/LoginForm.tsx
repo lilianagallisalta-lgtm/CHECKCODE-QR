@@ -63,7 +63,7 @@ export function LoginForm() {
       }
 
       if (!response.ok || !data.username || !data.tempCode) {
-        setError(data.error || 'No se pudo generar el código provisorio (' + response.status + ').')
+        setError(data.error || 'No se pudo generar el cÃ³digo provisorio (' + response.status + ').')
         setGenerating(false)
         return
       }
@@ -90,14 +90,14 @@ export function LoginForm() {
       })
       const data = (await response.json()) as { redirect?: string; error?: string }
       if (!response.ok) {
-        setError(data.error || 'No se pudo iniciar sesión.')
+        setError(data.error || 'No se pudo iniciar sesiÃ³n.')
         setBusy(false)
         return
       }
       router.replace(data.redirect || '/dashboard')
       router.refresh()
     } catch {
-      setError('Error de red. Verifique su conexión e intente nuevamente.')
+      setError('Error de red. Verifique su conexiÃ³n e intente nuevamente.')
       setBusy(false)
     }
   }
@@ -118,7 +118,7 @@ export function LoginForm() {
             required
           />
         </Field>
-        <Field label="Código provisorio o contraseña" htmlFor="code" required>
+        <Field label="CÃ³digo provisorio o contraseÃ±a" htmlFor="code" required>
           <TextInput
             id="code"
             name="code"
@@ -142,7 +142,7 @@ export function LoginForm() {
         ) : null}
 
         <Button type="submit" disabled={busy || init?.ok === false} className="h-11 w-full gap-2 text-sm font-semibold">
-          {busy ? 'Verificando…' : 'Ingresar'}
+          {busy ? 'Verificandoâ¦' : 'Ingresar'}
           <ArrowRight aria-hidden="true" />
         </Button>
 
@@ -154,7 +154,7 @@ export function LoginForm() {
           className="h-10 w-full gap-2 border-brand/40 text-xs font-medium text-brand hover:bg-brand/10"
         >
           <UserPlus className="h-4 w-4" aria-hidden="true" />
-          {generating ? 'Generando código provisorio…' : 'Nuevo usuario: Generar código temporario'}
+          {generating ? 'Generando cÃ³digo provisorioâ¦' : 'Nuevo usuario: Generar cÃ³digo temporario'}
         </Button>
       </form>
 
@@ -167,16 +167,16 @@ export function LoginForm() {
       {generatedCreds ? (
         <div className="mt-6 rounded-xl border border-dashed border-brand/50 bg-brand/[0.06] p-4">
           <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-brand">
-            Código temporario generado y autollenado
+            CÃ³digo temporario generado y autollenado
           </p>
           <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-            Credenciales listas para el primer ingreso. Se invalidarán automáticamente cuando defina su contraseña
-            personal luego del Módulo 1.
+            Credenciales listas para el primer ingreso. Se invalidarÃ¡n automÃ¡ticamente cuando defina su contraseÃ±a
+            personal luego del MÃ³dulo 1.
           </p>
           <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 font-mono text-sm">
             <dt className="text-muted-foreground">Usuario:</dt>
             <dd className="text-foreground">{generatedCreds.username}</dd>
-            <dt className="text-muted-foreground">Código:</dt>
+            <dt className="text-muted-foreground">CÃ³digo:</dt>
             <dd className="select-all font-bold text-brand">{generatedCreds.tempCode}</dd>
           </dl>
         </div>

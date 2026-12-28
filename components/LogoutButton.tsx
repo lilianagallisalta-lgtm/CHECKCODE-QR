@@ -14,7 +14,7 @@ export function LogoutButton() {
     try {
       await fetch('/api/auth/logout', { method: 'POST' })
     } catch {
-      // Aunque falle la revocación en red, se limpia la navegación local.
+      // Aunque falle la revocaciÃ³n en red, se limpia la navegaciÃ³n local.
     }
     router.replace('/')
     router.refresh()
@@ -30,7 +30,7 @@ export function LogoutButton() {
       className="gap-1.5 text-muted-foreground hover:text-foreground"
     >
       <LogOut aria-hidden="true" />
-      {busy ? 'Saliendo…' : 'Cerrar sesión'}
+      {busy ? 'Saliendoâ¦' : 'Cerrar sesiÃ³n'}
     </Button>
   )
 }

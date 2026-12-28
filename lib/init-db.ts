@@ -217,7 +217,7 @@ async function ensureTables(): Promise<void> {
   try {
     await pool.query(QR_UNITS_PARTITIONED_SQL)
   } catch (error) {
-    console.log('[v0] qr_units particionada no soportada, usando tabla estándar:', (error as Error).message)
+    console.log('[v0] qr_units particionada no soportada, usando tabla estÃ¡ndar:', (error as Error).message)
     await pool.query(QR_UNITS_PLAIN_SQL)
   }
   await ensureQrUnitTelemetryColumns()

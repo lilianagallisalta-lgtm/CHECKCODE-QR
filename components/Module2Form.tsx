@@ -44,7 +44,7 @@ export function Module2Form({ initial }: Props) {
   function captureGps() {
     setGeoMessage(null)
     if (typeof navigator === 'undefined' || !navigator.geolocation) {
-      setGeoMessage('Este navegador no soporta geolocalización. Ingrese las coordenadas manualmente.')
+      setGeoMessage('Este navegador no soporta geolocalizaciÃ³n. Ingrese las coordenadas manualmente.')
       return
     }
     setGeoBusy(true)
@@ -58,8 +58,8 @@ export function Module2Form({ initial }: Props) {
       (geoError) => {
         setGeoMessage(
           geoError.code === 1
-            ? 'Permiso de geolocalización denegado. Ingrese las coordenadas manualmente.'
-            : 'No se pudo obtener la ubicación GPS. Ingrese las coordenadas manualmente.',
+            ? 'Permiso de geolocalizaciÃ³n denegado. Ingrese las coordenadas manualmente.'
+            : 'No se pudo obtener la ubicaciÃ³n GPS. Ingrese las coordenadas manualmente.',
         )
         setGeoBusy(false)
       },
@@ -96,14 +96,14 @@ export function Module2Form({ initial }: Props) {
       })
       const data = await readJsonResponse(response)
       if (!response.ok) {
-        setError(errorMessageFrom(data, 'No se pudo guardar el Módulo 2.'))
+        setError(errorMessageFrom(data, 'No se pudo guardar el MÃ³dulo 2.'))
         setBusy(false)
         return
       }
       router.replace(typeof data.redirect === 'string' ? data.redirect : '/dashboard')
       router.refresh()
     } catch {
-      setError('Error de red al guardar el Módulo 2. Intente nuevamente.')
+      setError('Error de red al guardar el MÃ³dulo 2. Intente nuevamente.')
       setBusy(false)
     }
   }
@@ -112,9 +112,9 @@ export function Module2Form({ initial }: Props) {
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-6">
       <Panel>
         <PanelHeader
-          eyebrow="Módulo 2 · KYB"
+          eyebrow="MÃ³dulo 2 Â· KYB"
           title="Empresa, instalaciones y responsable"
-          description="Identidad jurídica, fiscal y geográfica de la organización fabricante. Las coordenadas de la planta definen la geocerca de validación del semáforo."
+          description="Identidad jurÃ­dica, fiscal y geogrÃ¡fica de la organizaciÃ³n fabricante. Las coordenadas de la planta definen la geocerca de validaciÃ³n del semÃ¡foro."
         />
         <div className="grid grid-cols-1 gap-4 p-5 sm:grid-cols-2">
           <Field label="Nombre comercial" htmlFor="tradeName" required>
@@ -126,16 +126,16 @@ export function Module2Form({ initial }: Props) {
               required
             />
           </Field>
-          <Field label="Razón social" htmlFor="legalName" required>
+          <Field label="RazÃ³n social" htmlFor="legalName" required>
             <TextInput
               id="legalName"
               value={legalName}
               onChange={(event) => setLegalName(event.target.value)}
-              placeholder="Denominación legal registrada"
+              placeholder="DenominaciÃ³n legal registrada"
               required
             />
           </Field>
-          <Field label="CUIT" htmlFor="cuit" required hint="11 dígitos validados por algoritmo Módulo 11.">
+          <Field label="CUIT" htmlFor="cuit" required hint="11 dÃ­gitos validados por algoritmo MÃ³dulo 11.">
             <TextInput
               id="cuit"
               value={cuit}
@@ -155,7 +155,7 @@ export function Module2Form({ initial }: Props) {
               required
             />
           </Field>
-          <Field label="Teléfono de la empresa" htmlFor="corporatePhone" required>
+          <Field label="TelÃ©fono de la empresa" htmlFor="corporatePhone" required>
             <TextInput
               id="corporatePhone"
               type="tel"
@@ -179,7 +179,7 @@ export function Module2Form({ initial }: Props) {
               id="plantAddress"
               value={plantAddress}
               onChange={(event) => setPlantAddress(event.target.value)}
-              placeholder="Dirección física de la planta o establecimiento"
+              placeholder="DirecciÃ³n fÃ­sica de la planta o establecimiento"
               required
             />
           </Field>
@@ -212,7 +212,7 @@ export function Module2Form({ initial }: Props) {
               className="h-9 gap-2 px-3 text-xs"
             >
               <Crosshair aria-hidden="true" />
-              {geoBusy ? 'Obteniendo ubicación…' : 'Capturar GPS del dispositivo'}
+              {geoBusy ? 'Obteniendo ubicaciÃ³nâ¦' : 'Capturar GPS del dispositivo'}
             </Button>
             {geoMessage ? <p className="mt-2 text-xs text-muted-foreground">{geoMessage}</p> : null}
           </div>
@@ -222,8 +222,8 @@ export function Module2Form({ initial }: Props) {
       <Panel>
         <PanelHeader
           eyebrow="Responsable del establecimiento"
-          title="Identidad biométrica en vivo"
-          description="Persona a cargo de la planta. Las capturas se realizan en el momento con la cámara del dispositivo."
+          title="Identidad biomÃ©trica en vivo"
+          description="Persona a cargo de la planta. Las capturas se realizan en el momento con la cÃ¡mara del dispositivo."
         />
         <div className="grid grid-cols-1 gap-4 p-5 sm:grid-cols-2">
           <Field label="Nombre completo del responsable" htmlFor="responsibleName" required>
@@ -264,7 +264,7 @@ export function Module2Form({ initial }: Props) {
           />
           <LiveCameraCapture
             id="resp-selfie"
-            label="Fotografía en vivo del responsable"
+            label="FotografÃ­a en vivo del responsable"
             hint="Tomada en planta, rostro descubierto."
             facingMode="user"
             value={selfie}
@@ -286,7 +286,7 @@ export function Module2Form({ initial }: Props) {
 
       <Button type="submit" disabled={busy} className="h-11 w-full gap-2 text-sm font-semibold sm:w-auto sm:self-end sm:px-6">
         <Save aria-hidden="true" />
-        {busy ? 'Guardando Módulo 2…' : 'Guardar Módulo 2 y acceder al panel'}
+        {busy ? 'Guardando MÃ³dulo 2â¦' : 'Guardar MÃ³dulo 2 y acceder al panel'}
       </Button>
     </form>
   )

@@ -20,7 +20,7 @@ export async function readJsonBody(request: NextRequest): Promise<Record<string,
   if (Buffer.byteLength(raw, 'utf8') > MAX_BODY_BYTES) {
     throw new ApiError(413, 'El cuerpo de la solicitud es demasiado grande.')
   }
-  if (!raw) throw new ApiError(400, 'El cuerpo de la solicitud está vacío.')
+  if (!raw) throw new ApiError(400, 'El cuerpo de la solicitud estÃ¡ vacÃ­o.')
   try {
     const parsed: unknown = JSON.parse(raw)
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
@@ -29,7 +29,7 @@ export async function readJsonBody(request: NextRequest): Promise<Record<string,
     return parsed as Record<string, unknown>
   } catch (error) {
     if (error instanceof ApiError) throw error
-    throw new ApiError(400, 'JSON inválido en la solicitud.')
+    throw new ApiError(400, 'JSON invÃ¡lido en la solicitud.')
   }
 }
 
@@ -72,7 +72,7 @@ export function assertSameOrigin(request: NextRequest): void {
   const origin = request.headers.get('origin')
   if (!origin) return
   // El navegador calcula esta cabecera y un sitio de terceros no puede falsificarla.
-  // Las vistas previas y algunos túneles sirven la app desde un host distinto al que
+  // Las vistas previas y algunos tÃºneles sirven la app desde un host distinto al que
   // ven los encabezados Host/X-Forwarded-Host, pero el navegador sigue marcando la
   // solicitud como same-origin.
   if (request.headers.get('sec-fetch-site')?.trim().toLowerCase() === 'same-origin') return
@@ -80,7 +80,7 @@ export function assertSameOrigin(request: NextRequest): void {
   try {
     originHost = normalizeHost(new URL(origin).host)
   } catch {
-    throw new ApiError(403, 'Origen de solicitud inválido.')
+    throw new ApiError(403, 'Origen de solicitud invÃ¡lido.')
   }
   const candidates = [
     request.headers.get('host'),
@@ -105,11 +105,11 @@ export function errorResponse(error: unknown): NextResponse {
     return NextResponse.json({ error: error.message }, { status: error.status })
   }
   if (isDbConnectivityError(error)) {
-    console.error('[v0] Error de conexión a TiDB Cloud:', error)
+    console.error('[v0] Error de conexiÃ³n a TiDB Cloud:', error)
     return NextResponse.json(
       {
         error:
-          'No se pudo conectar con la base de datos TiDB Cloud. Verifique que las variables TIDB_HOST, TIDB_PORT, TIDB_USER y TIDB_PASSWORD estén configuradas y que la instancia esté activa.',
+          'No se pudo conectar con la base de datos TiDB Cloud. Verifique que las variables TIDB_HOST, TIDB_PORT, TIDB_USER y TIDB_PASSWORD estÃ©n configuradas y que la instancia estÃ© activa.',
         code: 'DB_UNAVAILABLE',
       },
       { status: 503 },

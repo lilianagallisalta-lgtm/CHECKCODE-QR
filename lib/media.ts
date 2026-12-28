@@ -54,7 +54,7 @@ export async function saveDataUrlMedia(input: {
     throw new ApiError(400, `${label}: archivo faltante.`)
   }
   const match = /^data:([a-z0-9.+-]+\/[a-z0-9.+-]+);base64,([A-Za-z0-9+/=\s]+)$/i.exec(input.dataUrl)
-  if (!match) throw new ApiError(400, `${label}: contenido base64 inválido.`)
+  if (!match) throw new ApiError(400, `${label}: contenido base64 invÃ¡lido.`)
 
   const mime = match[1].toLowerCase()
   const allowedMimes = input.allowPdf ? [...IMAGE_MIMES, PDF_MIME] : IMAGE_MIMES
@@ -67,9 +67,9 @@ export async function saveDataUrlMedia(input: {
 
   const buffer = Buffer.from(match[2].replace(/\s/g, ''), 'base64')
   const maxBytes = mime === PDF_MIME ? MAX_PDF_BYTES : MAX_IMAGE_BYTES
-  if (buffer.length === 0) throw new ApiError(400, `${label}: el archivo está vacío.`)
+  if (buffer.length === 0) throw new ApiError(400, `${label}: el archivo estÃ¡ vacÃ­o.`)
   if (buffer.length > maxBytes) {
-    throw new ApiError(413, `${label}: el archivo supera el máximo de ${(maxBytes / 1024 / 1024).toFixed(1)} MB.`)
+    throw new ApiError(413, `${label}: el archivo supera el mÃ¡ximo de ${(maxBytes / 1024 / 1024).toFixed(1)} MB.`)
   }
   if (!matchesMagic(mime, buffer)) {
     throw new ApiError(400, `${label}: el contenido no coincide con el formato declarado.`)

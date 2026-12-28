@@ -87,7 +87,7 @@ export function VerificationResultView({ result }: { result: VerifyResult }) {
   return (
     <div className="flex flex-col gap-5">
       <section
-        aria-label="Resultado de la verificación"
+        aria-label="Resultado de la verificaciÃ³n"
         className={cn('overflow-hidden rounded-2xl border', hero.frame)}
       >
         <div className="flex items-start gap-4 p-5 sm:p-6">
@@ -96,7 +96,7 @@ export function VerificationResultView({ result }: { result: VerifyResult }) {
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="cc-label">Semáforo CHECKCODE</span>
+              <span className="cc-label">SemÃ¡foro CHECKCODE</span>
               <span
                 className={cn(
                   'inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider',
@@ -138,7 +138,7 @@ export function VerificationResultView({ result }: { result: VerifyResult }) {
 
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 px-5 py-3 font-mono text-[11px] text-muted-foreground sm:px-6">
           <span>
-            Código <span className="text-foreground">{result.code || '�"'}</span>
+            CÃ³digo <span className="text-foreground">{result.code || 'â"'}</span>
           </span>
           <span>Consulta: {fmtDateTimeUtc(result.checkedAt)}</span>
         </div>
@@ -157,7 +157,7 @@ export function VerificationResultView({ result }: { result: VerifyResult }) {
             <div className="relative aspect-[16/10] max-h-96 w-full overflow-hidden border-b border-border bg-black">
               <Image
                 src={certificate.photoUrl}
-                alt={`Fotografía del producto ${certificate.productName}`}
+                alt={`FotografÃ­a del producto ${certificate.productName}`}
                 fill
                 sizes="(max-width: 768px) 100vw, 640px"
                 className="object-cover"
@@ -169,7 +169,7 @@ export function VerificationResultView({ result }: { result: VerifyResult }) {
             <p className="cc-label">{certificate.tradeName}</p>
             <h2 className="mt-1 text-2xl font-semibold tracking-tight text-balance">{certificate.productName}</h2>
             <p className="mt-1.5 font-mono text-xs text-muted-foreground">
-              SKU {certificate.productSku} · Lote {certificate.batchNumber}
+              SKU {certificate.productSku} Â· Lote {certificate.batchNumber}
             </p>
             <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{certificate.productDescription}</p>
 
@@ -178,7 +178,7 @@ export function VerificationResultView({ result }: { result: VerifyResult }) {
                 icon={Building2}
                 label="Fabricante"
                 value={certificate.legalName}
-                sub={`${certificate.tradeName} · CUIT ${formatCuit(certificate.cuit)}`}
+                sub={`${certificate.tradeName} Â· CUIT ${formatCuit(certificate.cuit)}`}
               />
               <InfoRow
                 icon={Factory}
@@ -186,18 +186,18 @@ export function VerificationResultView({ result }: { result: VerifyResult }) {
                 value={certificate.plantLocation}
                 sub={certificate.plantAddress}
               />
-              <InfoRow icon={FileCheck2} label="Número de lote" value={certificate.batchNumber} mono />
+              <InfoRow icon={FileCheck2} label="NÃºmero de lote" value={certificate.batchNumber} mono />
               <InfoRow
                 icon={Calendar}
-                label="Elaboración y vencimiento"
-                value={`${fmtDate(certificate.manufactureDate)} �' ${fmtDate(certificate.expirationDate)}`}
-                sub="Vigencia declarada por el fabricante en el Módulo 4"
+                label="ElaboraciÃ³n y vencimiento"
+                value={`${fmtDate(certificate.manufactureDate)} â' ${fmtDate(certificate.expirationDate)}`}
+                sub="Vigencia declarada por el fabricante en el MÃ³dulo 4"
               />
               <InfoRow
                 icon={UserRound}
-                label="Operario de línea"
+                label="Operario de lÃ­nea"
                 value={certificate.operatorName}
-                sub={`DNI ${formatDni(certificate.operatorDni)} · Declarado en el Módulo 4`}
+                sub={`DNI ${formatDni(certificate.operatorDni)} Â· Declarado en el MÃ³dulo 4`}
               />
             </dl>
 
@@ -217,21 +217,21 @@ export function VerificationResultView({ result }: { result: VerifyResult }) {
           </div>
 
           <div className="border-t border-border bg-black px-5 py-4">
-            <p className="cc-label">Telemetría capturada · Módulo 5</p>
+            <p className="cc-label">TelemetrÃ­a capturada Â· MÃ³dulo 5</p>
             <dl className="mt-3 grid grid-cols-1 gap-x-6 gap-y-2.5 font-mono text-[11px] sm:grid-cols-2">
               <div className="flex items-start gap-2">
                 <Cpu className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
                 <div>
                   <dt className="text-muted-foreground">Serial de silicio</dt>
                   <dd className="text-foreground">
-                    {certificate.hardwarePending ? 'PENDING-HW-WEB-MODE · emisión web' : certificate.piSiliconSerial}
+                    {certificate.hardwarePending ? 'PENDING-HW-WEB-MODE Â· emisiÃ³n web' : certificate.piSiliconSerial}
                   </dd>
                 </div>
               </div>
               <div className="flex items-start gap-2">
                 <Satellite className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
                 <div>
-                  <dt className="text-muted-foreground">Hora exacta de emisión (UTC)</dt>
+                  <dt className="text-muted-foreground">Hora exacta de emisiÃ³n (UTC)</dt>
                   <dd className="text-foreground">{fmtDateTimeUtc(certificate.utmTimestamp)}</dd>
                 </div>
               </div>
@@ -240,15 +240,15 @@ export function VerificationResultView({ result }: { result: VerifyResult }) {
                 <div>
                   <dt className="text-muted-foreground">
                     {certificate.gpsSource === 'DEVICE'
-                      ? 'Geolocalización del dispositivo emisor'
-                      : 'Coordenadas de la planta (Módulo 2)'}
+                      ? 'GeolocalizaciÃ³n del dispositivo emisor'
+                      : 'Coordenadas de la planta (MÃ³dulo 2)'}
                   </dt>
                   <dd className="text-foreground">
                     {certificate.gpsLat !== null && certificate.gpsLng !== null
                       ? `${fmtCoord(certificate.gpsLat)}, ${fmtCoord(certificate.gpsLng)}`
                       : 'No capturadas'}
                     {certificate.gpsSource === 'DEVICE' && certificate.geoAccuracyM !== null
-                      ? ` · precisión ±${Math.round(certificate.geoAccuracyM)} m`
+                      ? ` Â· precisiÃ³n Â±${Math.round(certificate.geoAccuracyM)} m`
                       : ''}
                   </dd>
                 </div>
@@ -256,10 +256,10 @@ export function VerificationResultView({ result }: { result: VerifyResult }) {
               <div className="flex items-start gap-2">
                 <Network className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
                 <div>
-                  <dt className="text-muted-foreground">IP desde donde se generó el QR</dt>
+                  <dt className="text-muted-foreground">IP desde donde se generÃ³ el QR</dt>
                   <dd className="text-foreground">
-                    {certificate.networkIp || '�"'} ·{' '}
-                    {certificate.source === 'EDGE' ? 'Nodo Edge Raspberry Pi' : 'Emisión web'}
+                    {certificate.networkIp || 'â"'} Â·{' '}
+                    {certificate.source === 'EDGE' ? 'Nodo Edge Raspberry Pi' : 'EmisiÃ³n web'}
                   </dd>
                 </div>
               </div>
@@ -292,14 +292,14 @@ export function VerificationResultView({ result }: { result: VerifyResult }) {
         <div className="cc-panel rounded-2xl p-5 text-sm leading-relaxed text-muted-foreground">
           <p>
             {result.status === 'YELLOW'
-              ? 'No se emite certificado: el código no está asociado a ninguna unidad registrada por un fabricante habilitado en CHECKCODE. Si adquirió este producto, solicite información al vendedor.'
+              ? 'No se emite certificado: el cÃ³digo no estÃ¡ asociado a ninguna unidad registrada por un fabricante habilitado en CHECKCODE. Si adquiriÃ³ este producto, solicite informaciÃ³n al vendedor.'
               : 'No se pudo recuperar el certificado del producto.'}
           </p>
         </div>
       )}
 
       <p className="text-center font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground/70">
-        Verificación en tiempo real · CHECKCODE App 1
+        VerificaciÃ³n en tiempo real Â· CHECKCODE App 1
       </p>
     </div>
   )

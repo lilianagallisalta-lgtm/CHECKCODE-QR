@@ -29,7 +29,7 @@ export async function POST(request: NextRequest) {
     assertSameOrigin(request)
     const body = await readJsonBody(request)
     const username = sanitizeUsername(body.username)
-    const code = requireString(body.code, 'Código provisorio', { min: 4, max: 128 })
+    const code = requireString(body.code, 'CÃ³digo provisorio', { min: 4, max: 128 })
 
     await ensureSystemReady()
 
@@ -54,7 +54,7 @@ export async function POST(request: NextRequest) {
 
     if (!user || !valid) {
       recordFailure(throttleKey)
-      throw new ApiError(401, 'Usuario o código incorrectos.')
+      throw new ApiError(401, 'Usuario o cÃ³digo incorrectos.')
     }
 
     clearFailures(throttleKey)

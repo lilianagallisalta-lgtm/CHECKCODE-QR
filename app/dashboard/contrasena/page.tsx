@@ -12,7 +12,7 @@ import { getServerAuthSafe } from '@/lib/auth'
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
-  title: 'Cambiar contraseña',
+  title: 'Cambiar contraseÃ±a',
 }
 
 export default async function AccountPasswordPage() {
@@ -44,18 +44,18 @@ export default async function AccountPasswordPage() {
 
         <div className="mb-6 mt-5">
           <p className="cc-label">Seguridad de la cuenta</p>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-balance sm:text-3xl">Cambiar contraseña</h1>
+          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-balance sm:text-3xl">Cambiar contraseÃ±a</h1>
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-            {auth.user.fullName || auth.user.username}, ingrese su contraseña actual y defina una nueva. Al confirmar el
-            cambio se cierran las demás sesiones abiertas de este usuario.
+            {auth.user.fullName || auth.user.username}, ingrese su contraseÃ±a actual y defina una nueva. Al confirmar el
+            cambio se cierran las demÃ¡s sesiones abiertas de este usuario.
           </p>
         </div>
 
         <Panel>
           <PanelHeader
             eyebrow="Acceso"
-            title="Contraseña personal"
-            description="Se almacena con hash Scrypt y salt aleatorio. Nadie, incluido el administrador, puede ver la contraseña original."
+            title="ContraseÃ±a personal"
+            description="Se almacena con hash Scrypt y salt aleatorio. Nadie, incluido el administrador, puede ver la contraseÃ±a original."
           />
           <div className="p-5">
             <AccountPasswordForm />

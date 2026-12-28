@@ -11,7 +11,7 @@ import { getM1Profile } from '@/lib/dashboard'
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
-  title: 'Cambio obligatorio de contraseña',
+  title: 'Cambio obligatorio de contraseÃ±a',
 }
 
 export default async function ChangePasswordPage() {
@@ -36,19 +36,19 @@ export default async function ChangePasswordPage() {
         <div className="mb-6 mt-5">
           <p className="cc-label">Seguridad obligatoria</p>
           <h1 className="mt-1 text-2xl font-semibold tracking-tight text-balance sm:text-3xl">
-            Cambio obligatorio de contraseña
+            Cambio obligatorio de contraseÃ±a
           </h1>
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-            {firstName}, el código provisorio quedó consumido al completar el Módulo 1. Defina su contraseña personal
-            secreta para desbloquear el Módulo 2 y el panel operativo.
+            {firstName}, el cÃ³digo provisorio quedÃ³ consumido al completar el MÃ³dulo 1. Defina su contraseÃ±a personal
+            secreta para desbloquear el MÃ³dulo 2 y el panel operativo.
           </p>
         </div>
 
         <Panel>
           <PanelHeader
             eyebrow="Acceso"
-            title="Contraseña personal definitiva"
-            description="Se almacena con hash Scrypt y salt aleatorio. El código provisorio se invalida en el acto y no vuelve a mostrarse."
+            title="ContraseÃ±a personal definitiva"
+            description="Se almacena con hash Scrypt y salt aleatorio. El cÃ³digo provisorio se invalida en el acto y no vuelve a mostrarse."
           />
           <div className="p-5">
             <ChangePasswordForm />

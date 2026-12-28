@@ -101,7 +101,7 @@ export function StatusControl({ scope, id, current, currentReason, onChanged, co
               onClick={() => void apply('RED', reason)}
               className="bg-signal-red text-white hover:bg-signal-red/90"
             >
-              {pending === 'RED' ? '…' : 'Confirmar'}
+              {pending === 'RED' ? 'â¦' : 'Confirmar'}
             </Button>
             <Button type="button" size="xs" variant="ghost" onClick={() => setRedOpen(false)}>
               Cancelar
@@ -142,8 +142,8 @@ export function StatusControl({ scope, id, current, currentReason, onChanged, co
               )}
             >
               <span className={cn('size-1.5 rounded-full', active ? 'bg-current' : meta.dot)} aria-hidden="true" />
-              {status === 'GREEN' ? 'Encendido' : status === 'YELLOW' ? 'Observación' : 'Apagado'}
-              {pending === status ? '…' : null}
+              {status === 'GREEN' ? 'Encendido' : status === 'YELLOW' ? 'ObservaciÃ³n' : 'Apagado'}
+              {pending === status ? 'â¦' : null}
             </button>
           )
         })}
@@ -158,7 +158,7 @@ export function StatusControl({ scope, id, current, currentReason, onChanged, co
             id={`red-reason-${scope}-${id}`}
             value={reason}
             onChange={(event) => setReason(event.target.value)}
-            placeholder="Motivo obligatorio: robo, adulteración, denuncia, vencimiento…"
+            placeholder="Motivo obligatorio: robo, adulteraciÃ³n, denuncia, vencimientoâ¦"
             className="h-8 w-full flex-1 rounded-md border border-signal-red/50 bg-black px-2.5 text-xs text-foreground placeholder:text-muted-foreground/60 focus:border-signal-red focus:outline-none"
           />
           <div className="flex gap-2">
@@ -169,7 +169,7 @@ export function StatusControl({ scope, id, current, currentReason, onChanged, co
               onClick={() => void apply('RED', reason)}
               className="h-8 bg-signal-red px-3 text-xs font-semibold text-white hover:bg-signal-red/90"
             >
-              {pending === 'RED' ? 'Apagando…' : 'Confirmar apagado'}
+              {pending === 'RED' ? 'Apagandoâ¦' : 'Confirmar apagado'}
             </Button>
             <Button type="button" size="sm" variant="ghost" onClick={() => setRedOpen(false)} className="h-8 px-3 text-xs">
               Cancelar

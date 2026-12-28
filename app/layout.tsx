@@ -17,11 +17,11 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: 'CHECKCODE �" Trazabilidad industrial verificable',
-    template: '%s · CHECKCODE',
+    default: 'CHECKCODE â" Trazabilidad industrial verificable',
+    template: '%s Â· CHECKCODE',
   },
   description:
-    'Registro biométrico KYC/KYB, emisión industrial de códigos QR dinámicos en tiempo real y control operativo por semáforo.',
+    'Registro biomÃ©trico KYC/KYB, emisiÃ³n industrial de cÃ³digos QR dinÃ¡micos en tiempo real y control operativo por semÃ¡foro.',
   applicationName: 'CHECKCODE',
   icons: {
     icon: [{ url: '/logos/checkcode-icon.png', type: 'image/png' }],

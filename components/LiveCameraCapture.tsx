@@ -63,13 +63,13 @@ export function LiveCameraCapture({ id, label, hint, facingMode, value, existing
       setStarting(false)
       setActive(false)
       if (name === 'NotAllowedError' || name === 'SecurityError') {
-        setError('Permiso de cámara denegado. Habilite la cámara en el navegador para realizar esta captura en vivo.')
+        setError('Permiso de cÃ¡mara denegado. Habilite la cÃ¡mara en el navegador para realizar esta captura en vivo.')
       } else if (name === 'NotFoundError' || name === 'OverconstrainedError' || name === 'DevicesNotFoundError') {
-        setError('No se detectó ninguna cámara disponible en este dispositivo.')
+        setError('No se detectÃ³ ninguna cÃ¡mara disponible en este dispositivo.')
       } else if (name === 'NotReadableError') {
-        setError('La cámara está siendo utilizada por otra aplicación. Ciérrela e intente nuevamente.')
+        setError('La cÃ¡mara estÃ¡ siendo utilizada por otra aplicaciÃ³n. CiÃ©rrela e intente nuevamente.')
       } else {
-        setError('No se pudo iniciar la cámara en vivo. Verifique los permisos del navegador.')
+        setError('No se pudo iniciar la cÃ¡mara en vivo. Verifique los permisos del navegador.')
       }
     }
   }
@@ -83,7 +83,7 @@ export function LiveCameraCapture({ id, label, hint, facingMode, value, existing
   function capture() {
     const video = videoRef.current
     if (!video || video.videoWidth === 0) {
-      setError('La cámara todavía no está lista. Espere un instante y capture nuevamente.')
+      setError('La cÃ¡mara todavÃ­a no estÃ¡ lista. Espere un instante y capture nuevamente.')
       return
     }
     const maxWidth = 1280
@@ -138,7 +138,7 @@ export function LiveCameraCapture({ id, label, hint, facingMode, value, existing
               autoPlay
               playsInline
               muted
-              aria-label={`Vista previa de cámara para ${label}`}
+              aria-label={`Vista previa de cÃ¡mara para ${label}`}
               className={cn('aspect-[4/3] w-full object-cover', facingMode === 'user' && 'scale-x-[-1]')}
             />
             <div
@@ -175,7 +175,7 @@ export function LiveCameraCapture({ id, label, hint, facingMode, value, existing
               disabled={starting}
               className="gap-1.5"
             >
-              <RefreshCw aria-hidden="true" /> {starting ? 'Iniciando…' : 'Repetir en vivo'}
+              <RefreshCw aria-hidden="true" /> {starting ? 'Iniciandoâ¦' : 'Repetir en vivo'}
             </Button>
           </div>
         </div>
@@ -183,7 +183,7 @@ export function LiveCameraCapture({ id, label, hint, facingMode, value, existing
         <div className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-3 rounded-lg border border-dashed border-border bg-surface/60 px-4 text-center">
           <Camera className="size-6 text-muted-foreground" aria-hidden="true" />
           <p className="max-w-xs text-xs leading-relaxed text-muted-foreground">
-            Captura obligatoria en vivo con la cámara del dispositivo. No se permite seleccionar archivos de la galería.
+            Captura obligatoria en vivo con la cÃ¡mara del dispositivo. No se permite seleccionar archivos de la galerÃ­a.
           </p>
           <Button
             type="button"
@@ -193,7 +193,7 @@ export function LiveCameraCapture({ id, label, hint, facingMode, value, existing
             disabled={starting}
             className="gap-1.5"
           >
-            <Camera aria-hidden="true" /> {starting ? 'Iniciando cámara…' : 'Activar cámara'}
+            <Camera aria-hidden="true" /> {starting ? 'Iniciando cÃ¡maraâ¦' : 'Activar cÃ¡mara'}
           </Button>
         </div>
       )}

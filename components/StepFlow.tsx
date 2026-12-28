@@ -1,10 +1,10 @@
 import { ChevronRight } from 'lucide-react'
 
-const STEPS = ['Módulo 1 · Identidad', 'Contraseña definitiva', 'Módulo 2 · Empresa', 'Panel operativo']
+const STEPS = ['MÃ³dulo 1 Â· Identidad', 'ContraseÃ±a definitiva', 'MÃ³dulo 2 Â· Empresa', 'Panel operativo']
 
 export function StepFlow({ current }: { current: 0 | 1 | 2 | 3 }) {
   return (
-    <nav aria-label="Progreso de habilitación">
+    <nav aria-label="Progreso de habilitaciÃ³n">
       <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[11px] uppercase tracking-[0.12em]">
         {STEPS.map((label, index) => (
           <li key={label} className="flex items-center gap-2">

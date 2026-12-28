@@ -17,8 +17,8 @@ import { ProductionPanel } from './ProductionPanel'
 type Tab = 'config' | 'emision' | 'produccion' | 'inspector'
 
 const TABS: Array<{ id: Tab; label: string; Icon: typeof FileCog }> = [
-  { id: 'config', label: 'Carga · Módulos 1 a 4', Icon: FileCog },
-  { id: 'emision', label: 'Módulo 5 · Emisión QR', Icon: QrCode },
+  { id: 'config', label: 'Carga Â· MÃ³dulos 1 a 4', Icon: FileCog },
+  { id: 'emision', label: 'MÃ³dulo 5 Â· EmisiÃ³n QR', Icon: QrCode },
   { id: 'produccion', label: 'Control y trazabilidad', Icon: Factory },
   { id: 'inspector', label: 'Inspector de QR', Icon: ScanLine },
 ]
@@ -67,17 +67,17 @@ export function DashboardClient({ initial }: { initial: DashboardData }) {
 
       <main className="mx-auto w-full max-w-6xl px-4 pb-16 pt-6 sm:px-6">
         <header className="flex flex-col gap-1">
-          <p className="cc-label">Panel operativo · App 1</p>
+          <p className="cc-label">Panel operativo Â· App 1</p>
           <h1 className="text-2xl font-semibold tracking-tight text-balance sm:text-3xl">
-            {company?.tradeName || 'Configuración inicial'}
+            {company?.tradeName || 'ConfiguraciÃ³n inicial'}
           </h1>
           {company ? (
             <p className="text-sm text-muted-foreground">
-              {company.legalName} · <span className="font-mono text-[13px]">CUIT {formatCuit(company.cuit)}</span> ·{' '}
+              {company.legalName} Â· <span className="font-mono text-[13px]">CUIT {formatCuit(company.cuit)}</span> Â·{' '}
               {company.plantAddress}
             </p>
           ) : (
-            <p className="text-sm text-muted-foreground">Complete el Módulo 2 para habilitar la operación.</p>
+            <p className="text-sm text-muted-foreground">Complete el MÃ³dulo 2 para habilitar la operaciÃ³n.</p>
           )}
         </header>
 
@@ -92,7 +92,7 @@ export function DashboardClient({ initial }: { initial: DashboardData }) {
           <div className="flex items-center gap-3 px-4 py-3.5">
             <Factory className="size-4 shrink-0 text-brand" aria-hidden="true" />
             <div>
-              <dt className="cc-label">Líneas configuradas</dt>
+              <dt className="cc-label">LÃ­neas configuradas</dt>
               <dd className="mt-0.5 font-mono text-lg leading-none text-foreground">{fmtNumber(lines.length)}</dd>
             </div>
           </div>

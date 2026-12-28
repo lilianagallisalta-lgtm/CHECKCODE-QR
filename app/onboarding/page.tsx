@@ -10,7 +10,7 @@ import { getM1Profile } from '@/lib/dashboard'
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
-  title: 'Módulo 1 · Identidad personal',
+  title: 'MÃ³dulo 1 Â· Identidad personal',
 }
 
 export default async function OnboardingPage() {
@@ -38,20 +38,20 @@ export default async function OnboardingPage() {
         <StepFlow current={0} />
 
         <div className="mb-6 mt-5">
-          <p className="cc-label">Datos rígidos · KYC</p>
+          <p className="cc-label">Datos rÃ­gidos Â· KYC</p>
           <h1 className="mt-1 text-2xl font-semibold tracking-tight text-balance sm:text-3xl">
-            Módulo 1 · Identidad personal y representación
+            MÃ³dulo 1 Â· Identidad personal y representaciÃ³n
           </h1>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-            Acredite quién opera la cuenta y su vínculo legal con la organización. Al guardar este módulo, el sistema le
-            exigirá definir su contraseña personal definitiva antes del Módulo 2 y del panel operativo.
+            Acredite quiÃ©n opera la cuenta y su vÃ­nculo legal con la organizaciÃ³n. Al guardar este mÃ³dulo, el sistema le
+            exigirÃ¡ definir su contraseÃ±a personal definitiva antes del MÃ³dulo 2 y del panel operativo.
           </p>
         </div>
 
         {profile.m1Completed ? (
           <div className="mb-5 rounded-lg border border-brand/40 bg-brand/[0.06] px-4 py-3 text-xs leading-relaxed text-muted-foreground">
-            <span className="font-medium text-foreground">Módulo 1 ya verificado.</span> Está editando sus datos. Las
-            capturas biométricas existentes se conservan salvo que tome nuevas capturas en vivo.
+            <span className="font-medium text-foreground">MÃ³dulo 1 ya verificado.</span> EstÃ¡ editando sus datos. Las
+            capturas biomÃ©tricas existentes se conservan salvo que tome nuevas capturas en vivo.
           </div>
         ) : null}
 

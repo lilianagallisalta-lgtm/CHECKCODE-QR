@@ -22,11 +22,11 @@ export function ChangePasswordForm() {
     event.preventDefault()
     setError(null)
     if (!allOk) {
-      setError('La contraseña no cumple todos los requisitos de seguridad.')
+      setError('La contraseÃ±a no cumple todos los requisitos de seguridad.')
       return
     }
     if (newPassword !== confirmPassword) {
-      setError('Las contraseñas no coinciden.')
+      setError('Las contraseÃ±as no coinciden.')
       return
     }
     setBusy(true)
@@ -38,7 +38,7 @@ export function ChangePasswordForm() {
       })
       const data = (await response.json()) as { redirect?: string; error?: string }
       if (!response.ok) {
-        setError(data.error || 'No se pudo actualizar la contraseña.')
+        setError(data.error || 'No se pudo actualizar la contraseÃ±a.')
         setBusy(false)
         return
       }
@@ -53,10 +53,10 @@ export function ChangePasswordForm() {
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
       <Field
-        label="Nueva contraseña personal"
+        label="Nueva contraseÃ±a personal"
         htmlFor="newPassword"
         required
-        hint="Mínimo 8 caracteres, con mayúscula, minúscula, número y símbolo especial."
+        hint="MÃ­nimo 8 caracteres, con mayÃºscula, minÃºscula, nÃºmero y sÃ­mbolo especial."
       >
         <TextInput
           id="newPassword"
@@ -67,7 +67,7 @@ export function ChangePasswordForm() {
           required
         />
       </Field>
-      <Field label="Repetir contraseña personal" htmlFor="confirmPassword" required>
+      <Field label="Repetir contraseÃ±a personal" htmlFor="confirmPassword" required>
         <TextInput
           id="confirmPassword"
           type="password"
@@ -91,7 +91,7 @@ export function ChangePasswordForm() {
 
       <Button type="submit" disabled={busy} className="h-11 w-full gap-2 text-sm font-semibold">
         <ShieldCheck aria-hidden="true" />
-        {busy ? 'Guardando…' : 'Definir contraseña definitiva'}
+        {busy ? 'Guardandoâ¦' : 'Definir contraseÃ±a definitiva'}
       </Button>
     </form>
   )

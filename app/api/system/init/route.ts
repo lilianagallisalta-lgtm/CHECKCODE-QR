@@ -22,7 +22,7 @@ export async function GET() {
     )
   } catch (error) {
     if (isDbConnectivityError(error)) {
-      console.error('[v0] /api/system/init sin conexión a TiDB:', (error as Error).message)
+      console.error('[v0] /api/system/init sin conexiÃ³n a TiDB:', (error as Error).message)
       return NextResponse.json(
         {
           ok: false,

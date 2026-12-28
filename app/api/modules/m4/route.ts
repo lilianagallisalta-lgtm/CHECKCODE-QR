@@ -31,22 +31,22 @@ export async function POST(request: NextRequest) {
     const auth = await requireCompanyAuth(request)
     const body = await readJsonBody(request)
 
-    const lineId = requireId(body.lineId, 'Línea de producción')
-    const batchNumber = requireString(body.batchNumber, 'Número de lote', { min: 1, max: 80 })
+    const lineId = requireId(body.lineId, 'LÃ­nea de producciÃ³n')
+    const batchNumber = requireString(body.batchNumber, 'NÃºmero de lote', { min: 1, max: 80 })
     const plannedQuantity = requireInt(body.plannedQuantity, 'Cantidad planificada', 1, 1_000_000)
     const operatorName = requireString(body.operatorName, 'Operario responsable', { min: 3, max: 150 })
     const operatorDni = requireDni(body.operatorDni, 'DNI del operario')
-    const manufactureDate = requireDateOnly(body.manufactureDate, 'Fecha de elaboración')
+    const manufactureDate = requireDateOnly(body.manufactureDate, 'Fecha de elaboraciÃ³n')
     const expirationDate = requireDateOnly(body.expirationDate, 'Fecha de vencimiento')
     if (expirationDate <= manufactureDate) {
-      throw new ApiError(400, 'La fecha de vencimiento debe ser posterior a la fecha de elaboración.')
+      throw new ApiError(400, 'La fecha de vencimiento debe ser posterior a la fecha de elaboraciÃ³n.')
     }
 
     const lineRows = await query<RowDataPacket[]>(
       'SELECT id FROM production_lines WHERE id = ? AND company_id = ? LIMIT 1',
       [lineId, auth.companyId],
     )
-    if (lineRows.length === 0) throw new ApiError(404, 'Línea de producción no encontrada.')
+    if (lineRows.length === 0) throw new ApiError(404, 'LÃ­nea de producciÃ³n no encontrada.')
 
     const photo = await saveDataUrlMedia({
       dataUrl: typeof body.productPhoto === 'string' ? body.productPhoto : '',
@@ -54,7 +54,7 @@ export async function POST(request: NextRequest) {
       userId: auth.user.id,
       companyId: auth.companyId,
       isPublic: true,
-      label: 'Fotografía del producto',
+      label: 'FotografÃ­a del producto',
     })
 
     let insertedId: number
@@ -81,7 +81,7 @@ export async function POST(request: NextRequest) {
     } catch (error) {
       if ((error as { code?: string }).code === 'ER_DUP_ENTRY') {
         await query('DELETE FROM media WHERE id = ? AND user_id = ?', [photo.id, auth.user.id])
-        throw new ApiError(409, `Ya existe un lote "${batchNumber}" en la línea seleccionada.`)
+        throw new ApiError(409, `Ya existe un lote "${batchNumber}" en la lÃ­nea seleccionada.`)
       }
       throw error
     }

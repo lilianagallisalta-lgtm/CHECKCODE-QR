@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils'
 export function PasswordChecklist({ password }: { password: string }) {
   const requirements = passwordRequirements(password)
   return (
-    <ul aria-label="Requisitos de la contraseña" className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+    <ul aria-label="Requisitos de la contraseÃ±a" className="grid grid-cols-1 gap-2 sm:grid-cols-2">
       {requirements.map((item) => (
         <li
           key={item.label}

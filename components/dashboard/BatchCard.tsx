@@ -40,12 +40,12 @@ export function BatchCard({ batch, mutate, onGoEmission }: Props) {
               </span>
             </div>
             <p className="mt-1 text-sm text-foreground">
-              {batch.productName} <span className="font-mono text-xs text-muted-foreground">· SKU {batch.productSku}</span>
+              {batch.productName} <span className="font-mono text-xs text-muted-foreground">Â· SKU {batch.productSku}</span>
             </p>
           </div>
           <img
             src={batch.productPhotoUrl}
-            alt={`Fotografía del producto ${batch.productName}`}
+            alt={`FotografÃ­a del producto ${batch.productName}`}
             className="h-14 w-20 rounded-lg border border-border object-cover"
           />
         </header>
@@ -67,9 +67,9 @@ export function BatchCard({ batch, mutate, onGoEmission }: Props) {
           <div className="flex items-start gap-2">
             <CalendarClock className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
             <div>
-              <dt className="cc-label">Elaboración �' Vencimiento</dt>
+              <dt className="cc-label">ElaboraciÃ³n â' Vencimiento</dt>
               <dd className="mt-0.5 font-mono text-[11px] text-foreground">
-                {fmtDate(batch.manufactureDate)} �' {fmtDate(batch.expirationDate)}
+                {fmtDate(batch.manufactureDate)} â' {fmtDate(batch.expirationDate)}
               </dd>
             </div>
           </div>
@@ -78,7 +78,7 @@ export function BatchCard({ batch, mutate, onGoEmission }: Props) {
             <div>
               <dt className="cc-label">Operario</dt>
               <dd className="mt-0.5 text-foreground">
-                {batch.operatorName} <span className="font-mono text-[11px] text-muted-foreground">· DNI {batch.operatorDni}</span>
+                {batch.operatorName} <span className="font-mono text-[11px] text-muted-foreground">Â· DNI {batch.operatorDni}</span>
               </dd>
             </div>
           </div>
@@ -92,7 +92,7 @@ export function BatchCard({ batch, mutate, onGoEmission }: Props) {
         </dl>
 
         <div className="rounded-xl border border-border bg-black p-4">
-          <p className="cc-label mb-3">Interruptor dinámico del lote completo</p>
+          <p className="cc-label mb-3">Interruptor dinÃ¡mico del lote completo</p>
           <StatusControl
             scope="batch"
             id={batch.id}
@@ -107,11 +107,11 @@ export function BatchCard({ batch, mutate, onGoEmission }: Props) {
 
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-black p-4">
           <div className="min-w-0">
-            <p className="cc-label">Módulo 5 · Emisión del QR</p>
+            <p className="cc-label">MÃ³dulo 5 Â· EmisiÃ³n del QR</p>
             <p className="mt-1 max-w-xl text-xs leading-relaxed text-muted-foreground">
               {remaining === 0
-                ? 'El lote alcanzó la cantidad planificada.'
-                : 'La emisión se realiza en el Módulo 5, donde se capturan la geolocalización, la hora exacta y la IP del equipo que genera cada QR.'}
+                ? 'El lote alcanzÃ³ la cantidad planificada.'
+                : 'La emisiÃ³n se realiza en el MÃ³dulo 5, donde se capturan la geolocalizaciÃ³n, la hora exacta y la IP del equipo que genera cada QR.'}
             </p>
           </div>
           <Button
@@ -121,27 +121,27 @@ export function BatchCard({ batch, mutate, onGoEmission }: Props) {
             className="h-9 gap-2 px-4 text-sm font-semibold"
           >
             <QrCode aria-hidden="true" />
-            Emitir QR en Módulo 5
+            Emitir QR en MÃ³dulo 5
           </Button>
         </div>
 
         <div>
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-            <p className="cc-label">Unidades emitidas · últimas {Math.min(50, batch.units.length)}</p>
+            <p className="cc-label">Unidades emitidas Â· Ãºltimas {Math.min(50, batch.units.length)}</p>
             <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
               Total emitidas: {fmtNumber(batch.emittedCount)}
             </span>
           </div>
           {batch.units.length === 0 ? (
             <p className="flex items-center gap-2 rounded-lg border border-dashed border-border px-4 py-5 text-xs text-muted-foreground">
-              <Package className="size-4" aria-hidden="true" /> Todavía no se emitió ninguna unidad para este lote.
+              <Package className="size-4" aria-hidden="true" /> TodavÃ­a no se emitiÃ³ ninguna unidad para este lote.
             </p>
           ) : (
             <div className="overflow-x-auto rounded-lg border border-border">
               <table className="w-full min-w-[720px] text-left text-xs">
                 <thead className="border-b border-border font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
                   <tr>
-                    <th scope="col" className="px-3 py-2">Código</th>
+                    <th scope="col" className="px-3 py-2">CÃ³digo</th>
                     <th scope="col" className="px-3 py-2">Origen</th>
                     <th scope="col" className="px-3 py-2">Emitido (UTC)</th>
                     <th scope="col" className="px-3 py-2">Serial / IP</th>
@@ -162,7 +162,7 @@ export function BatchCard({ batch, mutate, onGoEmission }: Props) {
                         <td className="px-3 py-2 font-mono text-[10px] text-muted-foreground">
                           {unit.piSiliconSerial === 'PENDING-HW-WEB-MODE' ? 'PENDING-HW-WEB' : unit.piSiliconSerial}
                           <br />
-                          {unit.networkIp || '�"'}
+                          {unit.networkIp || 'â"'}
                         </td>
                         <td className="px-3 py-2">
                           <span
