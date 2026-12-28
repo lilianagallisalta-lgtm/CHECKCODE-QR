@@ -110,17 +110,17 @@ export async function getAuthFromRequest(request: NextRequest): Promise<AuthCont
 
 export async function requireAuth(request: NextRequest): Promise<AuthContext> {
   const auth = await getAuthFromRequest(request)
-  if (!auth) throw new ApiError(401, 'SesiÃ³n no vÃ¡lida o expirada. Inicie sesiÃ³n nuevamente.')
+  if (!auth) throw new ApiError(401, 'Sesión no válida o expirada. Inicie sesión nuevamente.')
   return auth
 }
 
 export async function requireFullAuth(request: NextRequest): Promise<AuthContext> {
   const auth = await requireAuth(request)
   if (!auth.user.m1Completed) {
-    throw new ApiError(403, 'Debe completar el MÃ³dulo 1 (identidad personal) antes de continuar.')
+    throw new ApiError(403, 'Debe completar el Módulo 1 (identidad personal) antes de continuar.')
   }
   if (auth.user.mustChangePassword) {
-    throw new ApiError(403, 'Debe definir su contraseÃ±a personal definitiva antes de continuar.')
+    throw new ApiError(403, 'Debe definir su contraseña personal definitiva antes de continuar.')
   }
   return auth
 }
@@ -130,7 +130,7 @@ export async function requireCompanyAuth(
 ): Promise<AuthContext & { companyId: number }> {
   const auth = await requireFullAuth(request)
   if (!auth.user.companyId) {
-    throw new ApiError(403, 'Debe completar el MÃ³dulo 2 (empresa e instalaciones) antes de continuar.')
+    throw new ApiError(403, 'Debe completar el Módulo 2 (empresa e instalaciones) antes de continuar.')
   }
   return { ...auth, companyId: auth.user.companyId }
 }
@@ -148,7 +148,7 @@ export async function getServerAuthSafe(): Promise<{ auth: AuthContext | null; d
     return { auth: await getServerAuth(), dbError: false }
   } catch (error) {
     if (isDbConnectivityError(error)) {
-      console.error('[v0] Sin conexiÃ³n a TiDB Cloud en render de servidor:', (error as Error).message)
+      console.error('[v0] Sin conexión a TiDB Cloud en render de servidor:', (error as Error).message)
       return { auth: null, dbError: true }
     }
     throw error

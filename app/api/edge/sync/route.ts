@@ -25,7 +25,7 @@ function parseUtm(value: string): Date {
 function parseCoordinate(value: unknown, min: number, max: number, label: string): number | null {
   if (value === undefined || value === null || value === '') return null
   const num = Number(value)
-  if (!Number.isFinite(num) || num < min || num > max) throw new Error(`${label} invÃ¡lido.`)
+  if (!Number.isFinite(num) || num < min || num > max) throw new Error(`${label} inválido.`)
   return Math.round(num * 1e7) / 1e7
 }
 
@@ -41,7 +41,7 @@ export async function POST(request: NextRequest) {
       throw new ApiError(400, 'records: debe enviar al menos un registro.')
     }
     if (body.records.length > MAX_RECORDS) {
-      throw new ApiError(400, `records: mÃ¡ximo ${MAX_RECORDS} registros por solicitud.`)
+      throw new ApiError(400, `records: máximo ${MAX_RECORDS} registros por solicitud.`)
     }
 
     const edgeKey = (request.headers.get('x-edge-key') || '').trim()
@@ -74,11 +74,11 @@ export async function POST(request: NextRequest) {
     for (let index = 0; index < body.records.length; index++) {
       const raw = body.records[index]
       try {
-        if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new Error('Registro invÃ¡lido.')
+        if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new Error('Registro inválido.')
         const record = raw as Record<string, unknown>
 
         const batchId = Number(record.batch_id)
-        if (!Number.isInteger(batchId) || batchId <= 0) throw new Error('batch_id invÃ¡lido.')
+        if (!Number.isInteger(batchId) || batchId <= 0) throw new Error('batch_id inválido.')
 
         let state = batchStates.get(batchId)
         if (!state) {
@@ -88,19 +88,19 @@ export async function POST(request: NextRequest) {
           )
           if (rows.length === 0) throw new Error('Lote inexistente.')
           if (!allowedLines.has(Number(rows[0].line_id))) {
-            throw new Error('El lote no pertenece a una lÃ­nea autorizada para este serial de silicio.')
+            throw new Error('El lote no pertenece a una línea autorizada para este serial de silicio.')
           }
           const countRows = await query<RowDataPacket[]>('SELECT COUNT(*) AS total FROM qr_units WHERE batch_id = ?', [batchId])
           state = { planned: Number(rows[0].planned_quantity), emitted: Number(countRows[0]?.total ?? 0) }
           batchStates.set(batchId, state)
         }
-        if (state.emitted >= state.planned) throw new Error('El lote alcanzÃ³ la cantidad planificada.')
+        if (state.emitted >= state.planned) throw new Error('El lote alcanzó la cantidad planificada.')
 
         if (typeof record.utm_timestamp !== 'string' || record.utm_timestamp.trim() === '') {
           throw new Error('utm_timestamp obligatorio.')
         }
         const utm = parseUtm(record.utm_timestamp.trim())
-        if (Number.isNaN(utm.getTime())) throw new Error('utm_timestamp invÃ¡lido.')
+        if (Number.isNaN(utm.getTime())) throw new Error('utm_timestamp inválido.')
         if (utm.getTime() > Date.now() + 24 * 60 * 60 * 1000) throw new Error('utm_timestamp fuera de rango (futuro).')
 
         const gpsLat = parseCoordinate(record.gps_lat, -90, 90, 'gps_lat')
@@ -109,7 +109,7 @@ export async function POST(request: NextRequest) {
         let networkIp = fallbackIp
         if (typeof record.network_ip === 'string' && record.network_ip.trim()) {
           const ip = record.network_ip.trim()
-          if (ip.length > 45 || !/^[0-9a-fA-F:.]+$/.test(ip)) throw new Error('network_ip invÃ¡lido.')
+          if (ip.length > 45 || !/^[0-9a-fA-F:.]+$/.test(ip)) throw new Error('network_ip inválido.')
           networkIp = ip
         }
 
@@ -127,7 +127,7 @@ export async function POST(request: NextRequest) {
             if (duplicate.length === 0) code = candidate
           }
         }
-        if (!code) throw new Error('No se pudo asignar un cÃ³digo Ãºnico.')
+        if (!code) throw new Error('No se pudo asignar un código único.')
 
         const existing = await query<RowDataPacket[]>('SELECT 1 AS found FROM qr_units WHERE code = ? LIMIT 1', [code])
         if (existing.length > 0) {
@@ -151,7 +151,7 @@ export async function POST(request: NextRequest) {
         results.push({
           index,
           status: 'rejected',
-          reason: recordError instanceof Error ? recordError.message : 'Registro invÃ¡lido.',
+          reason: recordError instanceof Error ? recordError.message : 'Registro inválido.',
         })
       }
     }

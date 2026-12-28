@@ -26,8 +26,8 @@ export const STATUS_META: Record<
     surface: 'bg-signal-green/10',
   },
   YELLOW: {
-    label: 'En observaciÃ³n',
-    action: 'ObservaciÃ³n',
+    label: 'En observación',
+    action: 'Observación',
     pill: 'border-signal-yellow/50 bg-signal-yellow/10 text-signal-yellow',
     solid: 'bg-signal-yellow text-black',
     dot: 'bg-signal-yellow',

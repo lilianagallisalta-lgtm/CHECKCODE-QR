@@ -56,7 +56,7 @@ export function Module3Form({ onCreated, onClose }: Props) {
       })
       const data = await readJsonResponse(response)
       if (!response.ok) {
-        setError(errorMessageFrom(data, 'No se pudo crear la lÃ­nea de producciÃ³n.'))
+        setError(errorMessageFrom(data, 'No se pudo crear la línea de producción.'))
         setBusy(false)
         return
       }
@@ -71,7 +71,7 @@ export function Module3Form({ onCreated, onClose }: Props) {
       await onCreated()
       onClose?.()
     } catch {
-      setError('Error de red al crear la lÃ­nea de producciÃ³n.')
+      setError('Error de red al crear la línea de producción.')
     } finally {
       setBusy(false)
     }
@@ -85,11 +85,11 @@ export function Module3Form({ onCreated, onClose }: Props) {
             id="m3-productName"
             value={productName}
             onChange={(event) => setProductName(event.target.value)}
-            placeholder="DenominaciÃ³n comercial inequÃ­voca"
+            placeholder="Denominación comercial inequívoca"
             required
           />
         </Field>
-        <Field label="SKU del producto" htmlFor="m3-productSku" required hint="Ãnico por empresa. Letras, nÃºmeros, punto, guion.">
+        <Field label="SKU del producto" htmlFor="m3-productSku" required hint="Único por empresa. Letras, números, punto, guion.">
           <TextInput
             id="m3-productSku"
             value={productSku}
@@ -99,39 +99,39 @@ export function Module3Form({ onCreated, onClose }: Props) {
             required
           />
         </Field>
-        <Field label="DescripciÃ³n inequÃ­voca del producto" htmlFor="m3-productDescription" required className="sm:col-span-2">
+        <Field label="Descripción inequívoca del producto" htmlFor="m3-productDescription" required className="sm:col-span-2">
           <TextArea
             id="m3-productDescription"
             value={productDescription}
             onChange={(event) => setProductDescription(event.target.value)}
-            placeholder="CaracterÃ­sticas propias y especificaciones del artÃ­culo"
+            placeholder="Características propias y especificaciones del artículo"
             required
           />
         </Field>
-        <Field label="CÃ³digo de mÃ¡quina" htmlFor="m3-machineCode" required>
+        <Field label="Código de máquina" htmlFor="m3-machineCode" required>
           <TextInput
             id="m3-machineCode"
             value={machineCode}
             onChange={(event) => setMachineCode(event.target.value)}
-            placeholder="LÃNEA-A / MÃQUINA-07"
+            placeholder="LÍNEA-A / MÁQUINA-07"
             required
           />
         </Field>
-        <Field label="Lugar / planta de producciÃ³n" htmlFor="m3-location" required>
+        <Field label="Lugar / planta de producción" htmlFor="m3-location" required>
           <TextInput
             id="m3-location"
             value={productionLocation}
             onChange={(event) => setProductionLocation(event.target.value)}
-            placeholder="Nave 2 Â· Sector envasado"
+            placeholder="Nave 2 · Sector envasado"
             required
           />
         </Field>
-        <Field label="DescripciÃ³n tÃ©cnica de la mÃ¡quina" htmlFor="m3-machineDescription" required className="sm:col-span-2">
+        <Field label="Descripción técnica de la máquina" htmlFor="m3-machineDescription" required className="sm:col-span-2">
           <TextArea
             id="m3-machineDescription"
             value={machineDescription}
             onChange={(event) => setMachineDescription(event.target.value)}
-            placeholder="EspecificaciÃ³n tÃ©cnica del equipo de producciÃ³n"
+            placeholder="Especificación técnica del equipo de producción"
             required
           />
         </Field>
@@ -177,7 +177,7 @@ export function Module3Form({ onCreated, onClose }: Props) {
       <Field
         label="Serial de silicio de la Raspberry Pi (opcional)"
         htmlFor="m3-piSerial"
-        hint="Se puede vincular luego. Sin este dato, la emisiÃ³n funciona en modo web tolerante."
+        hint="Se puede vincular luego. Sin este dato, la emisión funciona en modo web tolerante."
       >
         <TextInput
           id="m3-piSerial"
@@ -199,7 +199,7 @@ export function Module3Form({ onCreated, onClose }: Props) {
 
       <div className="flex flex-wrap items-center gap-2">
         <Button type="submit" disabled={busy} className="h-10 gap-2 px-4 text-sm font-semibold">
-          <Save aria-hidden="true" /> {busy ? 'Guardando lÃ­neaâ¦' : 'Guardar lÃ­nea de producciÃ³n'}
+          <Save aria-hidden="true" /> {busy ? 'Guardando línea…' : 'Guardar línea de producción'}
         </Button>
         {onClose ? (
           <Button type="button" variant="ghost" size="sm" onClick={onClose} className="h-10 px-3 text-sm">

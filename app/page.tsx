@@ -25,12 +25,12 @@ export default async function LoginPage() {
         <LogoVertical className="w-52" priority />
 
         <div className="mt-9 w-full">
-          <p className="cc-label text-center">Acceso operativo Â· App 1</p>
+          <p className="cc-label text-center">Acceso operativo · App 1</p>
           <h1 className="mt-2 text-center text-xl font-semibold tracking-tight text-balance">
-            CarÃ¡tula especial de acceso
+            Carátula especial de acceso
           </h1>
           <p className="mt-1.5 text-center text-sm leading-relaxed text-muted-foreground">
-            Ingrese su usuario y cÃ³digo provisorio para habilitar la cuenta.
+            Ingrese su usuario y código provisorio para habilitar la cuenta.
           </p>
           <div className="mt-6">
             <LoginForm />
@@ -38,7 +38,7 @@ export default async function LoginPage() {
         </div>
 
         <p className="mt-10 text-center font-mono text-[10px] uppercase leading-relaxed tracking-[0.16em] text-muted-foreground/60">
-          Registro biomÃ©trico Â· QR Â· SemÃ¡foro
+          Registro biométrico · QR · Semáforo
         </p>
       </div>
     </main>

@@ -22,15 +22,15 @@ export function AccountPasswordForm() {
     event.preventDefault()
     setError(null)
     if (!allOk) {
-      setError('La nueva contraseÃ±a no cumple todos los requisitos de seguridad.')
+      setError('La nueva contraseña no cumple todos los requisitos de seguridad.')
       return
     }
     if (newPassword !== confirmPassword) {
-      setError('Las contraseÃ±as no coinciden.')
+      setError('Las contraseñas no coinciden.')
       return
     }
     if (newPassword === currentPassword) {
-      setError('La nueva contraseÃ±a debe ser distinta de la actual.')
+      setError('La nueva contraseña debe ser distinta de la actual.')
       return
     }
     setBusy(true)
@@ -42,7 +42,7 @@ export function AccountPasswordForm() {
       })
       const data = (await response.json()) as { ok?: boolean; error?: string }
       if (!response.ok) {
-        setError(data.error || 'No se pudo actualizar la contraseÃ±a.')
+        setError(data.error || 'No se pudo actualizar la contraseña.')
         setBusy(false)
         return
       }
@@ -63,7 +63,7 @@ export function AccountPasswordForm() {
         <div className="flex items-start gap-3 rounded-md border border-brand/40 bg-brand/10 px-3 py-3 text-sm leading-relaxed text-foreground">
           <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden="true" />
           <p>
-            ContraseÃ±a actualizada. Las demÃ¡s sesiones abiertas con este usuario se cerraron por seguridad; esta sesiÃ³n
+            Contraseña actualizada. Las demás sesiones abiertas con este usuario se cerraron por seguridad; esta sesión
             sigue activa.
           </p>
         </div>
@@ -86,7 +86,7 @@ export function AccountPasswordForm() {
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
       <Field
-        label="ContraseÃ±a actual"
+        label="Contraseña actual"
         htmlFor="currentPassword"
         required
         hint="Se pide para confirmar que es usted quien realiza el cambio."
@@ -101,10 +101,10 @@ export function AccountPasswordForm() {
         />
       </Field>
       <Field
-        label="Nueva contraseÃ±a"
+        label="Nueva contraseña"
         htmlFor="newPassword"
         required
-        hint="MÃ­nimo 8 caracteres, con mayÃºscula, minÃºscula, nÃºmero y sÃ­mbolo especial."
+        hint="Mínimo 8 caracteres, con mayúscula, minúscula, número y símbolo especial."
       >
         <TextInput
           id="newPassword"
@@ -115,7 +115,7 @@ export function AccountPasswordForm() {
           required
         />
       </Field>
-      <Field label="Repetir nueva contraseÃ±a" htmlFor="confirmPassword" required>
+      <Field label="Repetir nueva contraseña" htmlFor="confirmPassword" required>
         <TextInput
           id="confirmPassword"
           type="password"
@@ -139,7 +139,7 @@ export function AccountPasswordForm() {
 
       <Button type="submit" disabled={busy} className="h-11 w-full gap-2 text-sm font-semibold">
         <KeyRound aria-hidden="true" />
-        {busy ? 'Guardandoâ¦' : 'Actualizar contraseÃ±a'}
+        {busy ? 'Guardando…' : 'Actualizar contraseña'}
       </Button>
     </form>
   )

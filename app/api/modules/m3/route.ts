@@ -29,21 +29,21 @@ export async function POST(request: NextRequest) {
     const auth = await requireCompanyAuth(request)
     const body = await readJsonBody(request)
 
-    const machineCode = requireString(body.machineCode, 'CÃ³digo de mÃ¡quina', { min: 2, max: 80 })
-    const machineDescription = requireString(body.machineDescription, 'DescripciÃ³n de la mÃ¡quina', {
+    const machineCode = requireString(body.machineCode, 'Código de máquina', { min: 2, max: 80 })
+    const machineDescription = requireString(body.machineDescription, 'Descripción de la máquina', {
       min: 5,
       max: 500,
     })
-    const productionLocation = requireString(body.productionLocation, 'Lugar de producciÃ³n', {
+    const productionLocation = requireString(body.productionLocation, 'Lugar de producción', {
       min: 3,
       max: 200,
     })
     const productName = requireString(body.productName, 'Nombre del producto', { min: 2, max: 150 })
     const productSku = requireString(body.productSku, 'SKU del producto', { min: 2, max: 80 })
     if (!/^[A-Za-z0-9._-]+$/.test(productSku)) {
-      throw new ApiError(400, 'SKU del producto: solo letras, nÃºmeros, punto, guion y guion bajo.')
+      throw new ApiError(400, 'SKU del producto: solo letras, números, punto, guion y guion bajo.')
     }
-    const productDescription = requireString(body.productDescription, 'DescripciÃ³n inequÃ­voca del producto', {
+    const productDescription = requireString(body.productDescription, 'Descripción inequívoca del producto', {
       min: 10,
       max: 1000,
     })
@@ -51,7 +51,7 @@ export async function POST(request: NextRequest) {
     const rawSerial = optionalString(body.authorizedPiSerial, { max: 64 })
     const authorizedPiSerial = rawSerial ? rawSerial.toUpperCase() : null
     if (authorizedPiSerial && !/^[A-Z0-9:_-]{4,64}$/.test(authorizedPiSerial)) {
-      throw new ApiError(400, 'Serial de silicio Raspberry Pi: solo caracteres alfanumÃ©ricos (mÃ¡x. 64).')
+      throw new ApiError(400, 'Serial de silicio Raspberry Pi: solo caracteres alfanuméricos (máx. 64).')
     }
 
     const edgeKey = generateEdgeKey()
@@ -79,7 +79,7 @@ export async function POST(request: NextRequest) {
       insertedId = result.insertId
     } catch (error) {
       if ((error as { code?: string }).code === 'ER_DUP_ENTRY') {
-        throw new ApiError(409, `Ya existe una lÃ­nea configurada con el SKU "${productSku}".`)
+        throw new ApiError(409, `Ya existe una línea configurada con el SKU "${productSku}".`)
       }
       throw error
     }

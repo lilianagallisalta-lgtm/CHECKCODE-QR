@@ -5,9 +5,9 @@ export function InspectorPanel() {
   return (
     <Panel>
       <PanelHeader
-        eyebrow="Bloque 3 Â· AuditorÃ­a interna"
+        eyebrow="Bloque 3 · Auditoría interna"
         title="Buscador e inspector multimodal de QR"
-        description="Decodifique un cÃ³digo QR con la cÃ¡mara en vivo o subiendo una fotografÃ­a. El inspector consulta GET /api/verify/[code] y muestra el semÃ¡foro, el certificado completo y la telemetrÃ­a del MÃ³dulo 5."
+        description="Decodifique un código QR con la cámara en vivo o subiendo una fotografía. El inspector consulta GET /api/verify/[code] y muestra el semáforo, el certificado completo y la telemetría del Módulo 5."
       />
       <div className="p-5">
         <QrInspector />

@@ -14,9 +14,9 @@ export async function POST(request: NextRequest) {
     const auth = await requireAuth(request)
     const body = await readJsonBody(request)
 
-    const newPassword = requireString(body.newPassword, 'Nueva contraseÃ±a', { min: 8, max: 128 })
-    const confirmPassword = requireString(body.confirmPassword, 'ConfirmaciÃ³n de contraseÃ±a', { min: 8, max: 128 })
-    if (newPassword !== confirmPassword) throw new ApiError(400, 'Las contraseÃ±as no coinciden.')
+    const newPassword = requireString(body.newPassword, 'Nueva contraseña', { min: 8, max: 128 })
+    const confirmPassword = requireString(body.confirmPassword, 'Confirmación de contraseña', { min: 8, max: 128 })
+    if (newPassword !== confirmPassword) throw new ApiError(400, 'Las contraseñas no coinciden.')
 
     const policyError = passwordPolicyError(newPassword)
     if (policyError) throw new ApiError(400, policyError)
@@ -26,13 +26,13 @@ export async function POST(request: NextRequest) {
       [auth.user.id],
     )
     const user = rows[0]
-    if (!user) throw new ApiError(401, 'SesiÃ³n no vÃ¡lida.')
-    if (!user.m1_completed_at) throw new ApiError(403, 'Primero debe completar el MÃ³dulo 1 (identidad personal).')
+    if (!user) throw new ApiError(401, 'Sesión no válida.')
+    if (!user.m1_completed_at) throw new ApiError(403, 'Primero debe completar el Módulo 1 (identidad personal).')
     if (Number(user.must_change_password) !== 1) {
-      throw new ApiError(409, 'La contraseÃ±a personal ya fue definida para este usuario.')
+      throw new ApiError(409, 'La contraseña personal ya fue definida para este usuario.')
     }
     if (verifySecret(newPassword, user.temp_code_hash)) {
-      throw new ApiError(400, 'La nueva contraseÃ±a no puede ser igual al cÃ³digo provisorio.')
+      throw new ApiError(400, 'La nueva contraseña no puede ser igual al código provisorio.')
     }
 
     await query(

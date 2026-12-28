@@ -11,9 +11,9 @@ import type { VerifyResult } from '@/lib/verify'
 type Mode = 'camera' | 'file' | 'manual'
 
 const MODES: Array<{ id: Mode; label: string; Icon: typeof Camera }> = [
-  { id: 'camera', label: 'CÃ¡mara en vivo', Icon: Camera },
-  { id: 'file', label: 'Subir fotografÃ­a', Icon: ImageUp },
-  { id: 'manual', label: 'CÃ³digo manual', Icon: Keyboard },
+  { id: 'camera', label: 'Cámara en vivo', Icon: Camera },
+  { id: 'file', label: 'Subir fotografía', Icon: ImageUp },
+  { id: 'manual', label: 'Código manual', Icon: Keyboard },
 ]
 
 export function extractQrCode(text: string): string | null {
@@ -57,7 +57,7 @@ export function QrInspector() {
         await scanner.stop()
         scanner.clear()
       } catch {
-        // El escÃ¡ner pudo detenerse al desmontar el componente.
+        // El escáner pudo detenerse al desmontar el componente.
       }
     }
     setScanning(false)
@@ -81,12 +81,12 @@ export function QrInspector() {
       const response = await fetch(`/api/verify/${encodeURIComponent(code)}`, { cache: 'no-store' })
       const data = (await response.json()) as VerifyResult & { error?: string }
       if (!response.ok) {
-        setError(data.error || 'No se pudo consultar el motor de verificaciÃ³n.')
+        setError(data.error || 'No se pudo consultar el motor de verificación.')
         return
       }
       setResult(data)
     } catch {
-      setError('Error de red al consultar la verificaciÃ³n.')
+      setError('Error de red al consultar la verificación.')
     } finally {
       setLoading(false)
     }
@@ -96,7 +96,7 @@ export function QrInspector() {
     const code = extractQrCode(text)
     if (!code) {
       setResult(null)
-      setError(`El contenido decodificado no corresponde a un cÃ³digo CHECKCODE: "${text.slice(0, 100)}"`)
+      setError(`El contenido decodificado no corresponde a un código CHECKCODE: "${text.slice(0, 100)}"`)
       return
     }
     void inspect(code)
@@ -127,8 +127,8 @@ export function QrInspector() {
       const message = err instanceof Error ? err.message : ''
       setError(
         /NotAllowedError|Permission|denied/i.test(message)
-          ? 'Permiso de cÃ¡mara denegado para el escÃ¡ner QR. Habilite la cÃ¡mara o utilice la carga de fotografÃ­a.'
-          : 'No se pudo iniciar el escÃ¡ner con cÃ¡mara. Verifique los permisos o use la carga de fotografÃ­a.',
+          ? 'Permiso de cámara denegado para el escáner QR. Habilite la cámara o utilice la carga de fotografía.'
+          : 'No se pudo iniciar el escáner con cámara. Verifique los permisos o use la carga de fotografía.',
       )
     }
   }
@@ -140,7 +140,7 @@ export function QrInspector() {
     setError(null)
     setResult(null)
     if (!file.type.startsWith('image/')) {
-      setError('Seleccione una fotografÃ­a (JPEG, PNG o WebP) que contenga el cÃ³digo QR.')
+      setError('Seleccione una fotografía (JPEG, PNG o WebP) que contenga el código QR.')
       return
     }
     try {
@@ -154,13 +154,13 @@ export function QrInspector() {
       }
       handleDecoded(text)
     } catch {
-      setError('No se pudo detectar un cÃ³digo QR en la imagen. Use una foto nÃ­tida que incluya el QR completo.')
+      setError('No se pudo detectar un código QR en la imagen. Use una foto nítida que incluya el QR completo.')
     }
   }
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap gap-2" role="group" aria-label="MÃ©todo de lectura del cÃ³digo QR">
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Método de lectura del código QR">
         {MODES.map(({ id, label, Icon }) => (
           <button
             key={id}
@@ -188,15 +188,15 @@ export function QrInspector() {
           <div className="flex flex-wrap items-center gap-3">
             {!scanning ? (
               <Button type="button" onClick={startScanner} className="h-9 gap-2 px-4 text-sm font-semibold">
-                <ScanLine aria-hidden="true" /> Iniciar escÃ¡ner
+                <ScanLine aria-hidden="true" /> Iniciar escáner
               </Button>
             ) : (
               <Button type="button" variant="outline" onClick={() => void stopScanner()} className="h-9 gap-2 px-4 text-sm">
-                <Square aria-hidden="true" /> Detener escÃ¡ner
+                <Square aria-hidden="true" /> Detener escáner
               </Button>
             )}
             <p className="text-xs leading-relaxed text-muted-foreground">
-              Apunte la cÃ¡mara al cÃ³digo QR impreso en el producto. La lectura es local en el navegador.
+              Apunte la cámara al código QR impreso en el producto. La lectura es local en el navegador.
             </p>
           </div>
           <div
@@ -216,7 +216,7 @@ export function QrInspector() {
             className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border bg-black px-4 py-8 text-center text-sm text-muted-foreground transition-colors hover:border-brand/50 hover:text-foreground"
           >
             <ImageUp className="size-5" aria-hidden="true" />
-            <span>Haga clic para subir una fotografÃ­a del QR</span>
+            <span>Haga clic para subir una fotografía del QR</span>
             <span className="text-xs text-muted-foreground/80">JPEG, PNG o WebP</span>
           </label>
           <input
@@ -238,20 +238,20 @@ export function QrInspector() {
             const code = extractQrCode(manualCode)
             if (!code) {
               setResult(null)
-              setError('Ingrese un cÃ³digo CHECKCODE de 14 caracteres o una URL /v/[cÃ³digo].')
+              setError('Ingrese un código CHECKCODE de 14 caracteres o una URL /v/[código].')
               return
             }
             void inspect(code)
           }}
         >
           <label htmlFor="cc-manual-code" className="sr-only">
-            CÃ³digo CHECKCODE
+            Código CHECKCODE
           </label>
           <TextInput
             id="cc-manual-code"
             value={manualCode}
             onChange={(event) => setManualCode(event.target.value)}
-            placeholder="CÃ³digo de 14 caracteres o https://â¦/v/cÃ³digo"
+            placeholder="Código de 14 caracteres o https://…/v/código"
             className="font-mono sm:flex-1"
           />
           <Button type="submit" className="h-10 gap-2 px-4 text-sm font-semibold sm:h-auto">
@@ -262,7 +262,7 @@ export function QrInspector() {
 
       {loading ? (
         <p className="flex items-center gap-2 text-sm text-muted-foreground" role="status">
-          <Loader2 className="size-4 animate-spin" aria-hidden="true" /> Consultando el motor de verificaciÃ³nâ¦
+          <Loader2 className="size-4 animate-spin" aria-hidden="true" /> Consultando el motor de verificación…
         </p>
       ) : null}
 
@@ -285,7 +285,7 @@ export function QrInspector() {
               rel="noreferrer"
               className="inline-flex items-center gap-1.5 text-xs text-brand underline-offset-2 hover:underline"
             >
-              Abrir pÃ¡gina pÃºblica /v/{result.code} <ExternalLink className="size-3" aria-hidden="true" />
+              Abrir página pública /v/{result.code} <ExternalLink className="size-3" aria-hidden="true" />
             </a>
           </div>
           <VerificationResultView result={result} />

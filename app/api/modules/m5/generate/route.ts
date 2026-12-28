@@ -10,7 +10,7 @@ function optionalAccuracy(value: unknown): number | null {
   if (value === undefined || value === null || value === '') return null
   const accuracy = typeof value === 'number' ? value : Number(value)
   if (!Number.isFinite(accuracy) || accuracy < 0 || accuracy > 100000) {
-    throw new ApiError(400, 'PrecisiÃ³n de geolocalizaciÃ³n invÃ¡lida.')
+    throw new ApiError(400, 'Precisión de geolocalización inválida.')
   }
   return Math.round(accuracy * 100) / 100
 }
@@ -30,7 +30,7 @@ export async function POST(request: NextRequest) {
     if (!locationSource) {
       throw new ApiError(
         400,
-        'La geolocalizaciÃ³n es obligatoria para emitir el QR: autorice la ubicaciÃ³n del dispositivo o use las coordenadas de la planta.',
+        'La geolocalización es obligatoria para emitir el QR: autorice la ubicación del dispositivo o use las coordenadas de la planta.',
       )
     }
     const latitude = locationSource === 'DEVICE' ? requireCoordinate(body.latitude, 'Latitud', -90, 90) : null

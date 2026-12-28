@@ -29,7 +29,7 @@ const SLOTS = [
   { field: 'dniFront', column: 'dni_front_url', kind: 'kyc_dni_front', label: 'DNI frente (captura en vivo)', allowPdf: false },
   { field: 'dniBack', column: 'dni_back_url', kind: 'kyc_dni_back', label: 'DNI dorso (captura en vivo)', allowPdf: false },
   { field: 'selfieLive', column: 'selfie_live_url', kind: 'kyc_selfie', label: 'Prueba de vida facial (captura en vivo)', allowPdf: false },
-  { field: 'designationDoc', column: 'designation_doc_url', kind: 'kyc_designation', label: 'Documento de designaciÃ³n', allowPdf: true },
+  { field: 'designationDoc', column: 'designation_doc_url', kind: 'kyc_designation', label: 'Documento de designación', allowPdf: true },
 ] as const
 
 export async function POST(request: NextRequest) {
@@ -41,9 +41,9 @@ export async function POST(request: NextRequest) {
     const fullName = requireString(body.fullName, 'Nombre completo', { min: 3, max: 150 })
     const dni = requireDni(body.dni, 'DNI')
     const address = requireString(body.address, 'Domicilio real', { min: 5, max: 300 })
-    const personalEmail = requireEmail(body.personalEmail, 'Correo electrÃ³nico personal')
-    const personalPhone = requirePhone(body.personalPhone, 'TelÃ©fono personal')
-    const companyRole = requireString(body.companyRole, 'FunciÃ³n o cargo en la empresa', { min: 2, max: 100 })
+    const personalEmail = requireEmail(body.personalEmail, 'Correo electrónico personal')
+    const personalPhone = requirePhone(body.personalPhone, 'Teléfono personal')
+    const companyRole = requireString(body.companyRole, 'Función o cargo en la empresa', { min: 2, max: 100 })
 
     const existingRows = await query<RowDataPacket[]>(
       'SELECT dni_front_url, dni_back_url, selfie_live_url, designation_doc_url FROM users WHERE id = ? LIMIT 1',

@@ -95,7 +95,7 @@ export async function withTransaction<T>(handler: (connection: PoolConnection) =
     try {
       await connection.rollback()
     } catch {
-      // La conexiÃ³n ya pudo haber sido descartada; se propaga el error original.
+      // La conexión ya pudo haber sido descartada; se propaga el error original.
     }
     throw error
   } finally {

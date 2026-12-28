@@ -55,7 +55,7 @@ async function allocateUniqueCode(batchId: number, secret: string): Promise<stri
     const candidate = generateUnitCode(batchId, secret)
     if (!(await codeExists(candidate))) return candidate
   }
-  throw new ApiError(500, 'No se pudo asignar un cÃ³digo Ãºnico. Reintente la operaciÃ³n.')
+  throw new ApiError(500, 'No se pudo asignar un código único. Reintente la operación.')
 }
 
 export async function generateWebUnits(input: {
@@ -90,7 +90,7 @@ export async function generateWebUnits(input: {
     const planned = Number(batch.planned_quantity)
     const remaining = planned - emitted
     if (remaining <= 0) {
-      throw new ApiError(409, 'El lote ' + batch.batch_number + ' ya alcanzÃ³ la cantidad planificada (' + planned + ' unidades).')
+      throw new ApiError(409, 'El lote ' + batch.batch_number + ' ya alcanzó la cantidad planificada (' + planned + ' unidades).')
     }
     if (input.quantity > remaining) {
       throw new ApiError(400, 'La cantidad solicitada supera las unidades restantes del lote (' + remaining + ').')
@@ -120,7 +120,7 @@ export async function generateWebUnits(input: {
     const gpsLng = useDeviceLocation ? input.location.longitude : plantLng
     const accuracyM = useDeviceLocation ? input.location.accuracyM : null
     if (gpsLat === null || gpsLng === null) {
-      throw new ApiError(400, 'No hay coordenadas disponibles para emitir el QR. Autorice la geolocalizaciÃ³n del dispositivo.')
+      throw new ApiError(400, 'No hay coordenadas disponibles para emitir el QR. Autorice la geolocalización del dispositivo.')
     }
 
     const codes: string[] = []

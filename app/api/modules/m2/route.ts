@@ -49,7 +49,7 @@ const SLOTS = [
     field: 'responsibleSelfie',
     currentKey: 'responsibleSelfieUrl',
     kind: 'kyb_selfie',
-    label: 'FotografÃ­a en vivo del responsable',
+    label: 'Fotografía en vivo del responsable',
   },
 ] as const
 
@@ -60,7 +60,7 @@ export async function POST(request: NextRequest) {
     const body = await readJsonBody(request)
 
     const tradeName = requireString(body.tradeName, 'Nombre comercial', { min: 2, max: 150 })
-    const legalName = requireString(body.legalName, 'RazÃ³n social', { min: 2, max: 150 })
+    const legalName = requireString(body.legalName, 'Razón social', { min: 2, max: 150 })
     const cuit = requireCuit(body.cuit)
     const fiscalAddress = requireString(body.fiscalAddress, 'Domicilio fiscal', { min: 5, max: 300 })
     const plantAddress = requireString(body.plantAddress, 'Domicilio de las instalaciones productivas', {
@@ -70,7 +70,7 @@ export async function POST(request: NextRequest) {
     const plantLat = requireCoordinate(body.plantLat, 'Latitud de la planta', -90, 90)
     const plantLng = requireCoordinate(body.plantLng, 'Longitud de la planta', -180, 180)
     const corporateEmail = requireEmail(body.corporateEmail, 'Correo institucional')
-    const corporatePhone = requirePhone(body.corporatePhone, 'TelÃ©fono de la empresa')
+    const corporatePhone = requirePhone(body.corporatePhone, 'Teléfono de la empresa')
     const responsibleName = requireString(body.responsibleName, 'Responsable del establecimiento', {
       min: 3,
       max: 150,

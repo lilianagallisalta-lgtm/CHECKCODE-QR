@@ -10,7 +10,7 @@ export async function POST(request: NextRequest) {
       try {
         await destroySession(token)
       } catch (error) {
-        console.error('[v0] No se pudo revocar la sesiÃ³n en TiDB:', (error as Error).message)
+        console.error('[v0] No se pudo revocar la sesión en TiDB:', (error as Error).message)
       }
     }
     const response = NextResponse.json({ ok: true })

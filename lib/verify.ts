@@ -147,9 +147,9 @@ export async function verifyCode(rawCode: string): Promise<VerifyResult> {
       status: 'YELLOW',
       code,
       checkedAt,
-      title: 'CÃ"DIGO INVÃLIDO',
-      message: 'El contenido leÃ­do no corresponde a un identificador CHECKCODE vÃ¡lido.',
-      reasons: ['El cÃ³digo escaneado no tiene el formato de un identificador CHECKCODE (Base62 + HMAC-SHA256).'],
+      title: 'CÃ"DIGO INVÁLIDO',
+      message: 'El contenido leído no corresponde a un identificador CHECKCODE válido.',
+      reasons: ['El código escaneado no tiene el formato de un identificador CHECKCODE (Base62 + HMAC-SHA256).'],
       checks: [],
       found: false,
       certificate: null,
@@ -164,8 +164,8 @@ export async function verifyCode(rawCode: string): Promise<VerifyResult> {
       checkedAt,
       title: 'CÃ"DIGO NO REGISTRADO',
       message:
-        'Este cÃ³digo no figura en la base de datos de CHECKCODE. El producto no fue emitido por una empresa que opere con nuestro sistema o el cÃ³digo es apÃ³crifo.',
-      reasons: ['CÃ³digo inexistente en TiDB Cloud: no hay una unidad emitida con este identificador.'],
+        'Este código no figura en la base de datos de CHECKCODE. El producto no fue emitido por una empresa que opere con nuestro sistema o el código es apócrifo.',
+      reasons: ['Código inexistente en TiDB Cloud: no hay una unidad emitida con este identificador.'],
       checks: [],
       found: false,
       certificate: null,
@@ -195,47 +195,47 @@ export async function verifyCode(rawCode: string): Promise<VerifyResult> {
   const redReasons: string[] = []
   if (unitStatus === 'RED') {
     redReasons.push(
-      `Unidad desactivada por el fabricante: ${row.status_reason || 'apagado, robo, adulteraciÃ³n o denuncia'}.`,
+      `Unidad desactivada por el fabricante: ${row.status_reason || 'apagado, robo, adulteración o denuncia'}.`,
     )
   }
   if (batchStatus === 'RED') {
     redReasons.push(
-      `Lote ${row.batch_number} desactivado por el fabricante: ${row.batch_status_reason || 'apagado, robo, adulteraciÃ³n o denuncia'}.`,
+      `Lote ${row.batch_number} desactivado por el fabricante: ${row.batch_status_reason || 'apagado, robo, adulteración o denuncia'}.`,
     )
   }
   if (expired) {
     redReasons.push(
-      `Producto vencido el ${fmtIsoDate(String(row.expiration_date))} (fecha de elaboraciÃ³n ${fmtIsoDate(String(row.manufacture_date))}).`,
+      `Producto vencido el ${fmtIsoDate(String(row.expiration_date))} (fecha de elaboración ${fmtIsoDate(String(row.manufacture_date))}).`,
     )
   }
   if (outsideGeofence && distanceMeters !== null) {
     redReasons.push(
-      `CÃ³digo emitido a ${Math.round(distanceMeters)} m de las coordenadas autorizadas de la planta (geocerca mÃ¡xima ${GEOFENCE_RADIUS_M} m).`,
+      `Código emitido a ${Math.round(distanceMeters)} m de las coordenadas autorizadas de la planta (geocerca máxima ${GEOFENCE_RADIUS_M} m).`,
     )
   }
   if (!macOk) {
-    redReasons.push('Firma de integridad HMAC-SHA256 invÃ¡lida: el cÃ³digo fue adulterado o generado fuera de CHECKCODE.')
+    redReasons.push('Firma de integridad HMAC-SHA256 inválida: el código fue adulterado o generado fuera de CHECKCODE.')
   }
 
   const yellowReasons: string[] = []
   if (unitStatus === 'YELLOW') {
-    yellowReasons.push(`Unidad en observaciÃ³n preventiva: ${row.status_reason || 'revisiÃ³n administrativa del fabricante'}.`)
+    yellowReasons.push(`Unidad en observación preventiva: ${row.status_reason || 'revisión administrativa del fabricante'}.`)
   }
   if (batchStatus === 'YELLOW') {
     yellowReasons.push(
-      `Lote ${row.batch_number} en observaciÃ³n preventiva: ${row.batch_status_reason || 'revisiÃ³n administrativa del fabricante'}.`,
+      `Lote ${row.batch_number} en observación preventiva: ${row.batch_status_reason || 'revisión administrativa del fabricante'}.`,
     )
   }
 
   const checks: VerifyCheck[] = [
-    { label: 'Firma criptogrÃ¡fica HMAC-SHA256 verificada', ok: macOk },
+    { label: 'Firma criptográfica HMAC-SHA256 verificada', ok: macOk },
     { label: 'Estado administrativo encendido (unidad y lote)', ok: unitStatus === 'GREEN' && batchStatus === 'GREEN' },
     { label: 'Dentro de la fecha de vencimiento declarada', ok: !expired },
     {
       label:
         distanceMeters === null
           ? 'Geocerca sin coordenadas registradas (no verificable)'
-          : `EmisiÃ³n dentro de la geocerca autorizada (${Math.round(distanceMeters)} m de la planta)`,
+          : `Emisión dentro de la geocerca autorizada (${Math.round(distanceMeters)} m de la planta)`,
       ok: !outsideGeofence,
     },
   ]
@@ -272,8 +272,8 @@ export async function verifyCode(rawCode: string): Promise<VerifyResult> {
       status: 'RED',
       code,
       checkedAt,
-      title: 'ALERTA CRÃTICA',
-      message: 'No consuma este producto sin verificar. El cÃ³digo presenta una anomalÃ­a crÃ­tica.',
+      title: 'ALERTA CRÍTICA',
+      message: 'No consuma este producto sin verificar. El código presenta una anomalía crítica.',
       reasons: redReasons,
       checks,
       found: true,
@@ -287,7 +287,7 @@ export async function verifyCode(rawCode: string): Promise<VerifyResult> {
       code,
       checkedAt,
       title: 'EN OBSERVACIÃ"N',
-      message: 'El fabricante mantiene este producto en revisiÃ³n preventiva. No es una alerta de falsificaciÃ³n.',
+      message: 'El fabricante mantiene este producto en revisión preventiva. No es una alerta de falsificación.',
       reasons: yellowReasons,
       checks,
       found: true,
@@ -299,9 +299,9 @@ export async function verifyCode(rawCode: string): Promise<VerifyResult> {
     status: 'GREEN',
     code,
     checkedAt,
-    title: 'PRODUCTO AUTÃNTICO',
+    title: 'PRODUCTO AUTÉNTICO',
     message:
-      'Certificado CHECKCODE vÃ¡lido. El producto fue fabricado y registrado por su fabricante dentro de la vigencia y la geocerca autorizadas.',
+      'Certificado CHECKCODE válido. El producto fue fabricado y registrado por su fabricante dentro de la vigencia y la geocerca autorizadas.',
     reasons: [],
     checks,
     found: true,

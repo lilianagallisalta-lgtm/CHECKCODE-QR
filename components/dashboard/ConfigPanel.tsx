@@ -54,9 +54,9 @@ export function ConfigPanel({ data, mutate, onGoModule5 }: Props) {
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Panel as="article">
           <PanelHeader
-            eyebrow="MÃ³dulo 1 Â· KYC"
+            eyebrow="Módulo 1 · KYC"
             title={profile.fullName || profile.username}
-            description={`${profile.companyRole || 'Representante legal'} Â· Usuario ${profile.username}`}
+            description={`${profile.companyRole || 'Representante legal'} · Usuario ${profile.username}`}
             action={
               <div className="flex items-center gap-2">
                 <span className="hidden items-center gap-1 rounded-full border border-brand/40 bg-brand/10 px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-brand sm:inline-flex">
@@ -77,7 +77,7 @@ export function ConfigPanel({ data, mutate, onGoModule5 }: Props) {
           <dl className="grid grid-cols-1 gap-4 p-5 sm:grid-cols-2">
             <DataLine label="DNI" value={formatDni(profile.dni)} mono />
             <DataLine label="Correo personal" value={profile.personalEmail} />
-            <DataLine label="TelÃ©fono personal" value={profile.personalPhone} mono />
+            <DataLine label="Teléfono personal" value={profile.personalPhone} mono />
             <DataLine label="Cargo" value={profile.companyRole} />
             <div className="sm:col-span-2">
               <DataLine label="Domicilio real" value={profile.address} />
@@ -112,7 +112,7 @@ export function ConfigPanel({ data, mutate, onGoModule5 }: Props) {
                 rel="noreferrer"
                 className="inline-flex items-center gap-1.5 rounded-md border border-border bg-black px-2.5 py-1.5 text-xs text-muted-foreground hover:border-brand/50 hover:text-foreground"
               >
-                <FileText className="size-3.5" aria-hidden="true" /> Documento de designaciÃ³n
+                <FileText className="size-3.5" aria-hidden="true" /> Documento de designación
               </a>
             ) : null}
           </div>
@@ -122,9 +122,9 @@ export function ConfigPanel({ data, mutate, onGoModule5 }: Props) {
           {company ? (
             <>
               <PanelHeader
-                eyebrow="MÃ³dulo 2 Â· KYB"
+                eyebrow="Módulo 2 · KYB"
                 title={company.tradeName}
-                description={`${company.legalName} Â· CUIT ${formatCuit(company.cuit)}`}
+                description={`${company.legalName} · CUIT ${formatCuit(company.cuit)}`}
                 action={
                   <Button
                     variant="outline"
@@ -148,10 +148,10 @@ export function ConfigPanel({ data, mutate, onGoModule5 }: Props) {
                   mono
                 />
                 <DataLine label="Correo institucional" value={company.corporateEmail} />
-                <DataLine label="TelÃ©fono de la empresa" value={company.corporatePhone} mono />
+                <DataLine label="Teléfono de la empresa" value={company.corporatePhone} mono />
                 <DataLine
                   label="Responsable del establecimiento"
-                  value={`${company.responsibleName} Â· DNI ${formatDni(company.responsibleDni)}`}
+                  value={`${company.responsibleName} · DNI ${formatDni(company.responsibleDni)}`}
                 />
                 <div className="flex items-end gap-2">
                   <img
@@ -166,7 +166,7 @@ export function ConfigPanel({ data, mutate, onGoModule5 }: Props) {
                   />
                   <img
                     src={company.responsibleSelfieUrl}
-                    alt="FotografÃ­a en vivo del responsable"
+                    alt="Fotografía en vivo del responsable"
                     className="h-11 w-11 rounded-md border border-border object-cover"
                   />
                 </div>
@@ -174,17 +174,17 @@ export function ConfigPanel({ data, mutate, onGoModule5 }: Props) {
             </>
           ) : (
             <div className="p-6">
-              <p className="cc-label">MÃ³dulo 2 Â· KYB</p>
+              <p className="cc-label">Módulo 2 · KYB</p>
               <h2 className="mt-1 text-base font-semibold">Empresa pendiente de registro</h2>
               <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                Complete la identidad jurÃ­dica y las coordenadas de la planta para habilitar lÃ­neas y lotes.
+                Complete la identidad jurídica y las coordenadas de la planta para habilitar líneas y lotes.
               </p>
               <Button
                 className="mt-4 gap-1.5"
                 render={<Link href="/onboarding/empresa" />}
                 nativeButton={false}
               >
-                <Building2 aria-hidden="true" /> Completar MÃ³dulo 2
+                <Building2 aria-hidden="true" /> Completar Módulo 2
               </Button>
             </div>
           )}
@@ -193,9 +193,9 @@ export function ConfigPanel({ data, mutate, onGoModule5 }: Props) {
 
       <Panel>
         <PanelHeader
-          eyebrow="MÃ³dulo 3 Â· Datos estÃ¡ticos 1 a N"
-          title="LÃ­neas de producciÃ³n y productos"
-          description="Cada lÃ­nea vincula mÃ¡quina, planta, producto, componentes y el hardware Raspberry Pi autorizado."
+          eyebrow="Módulo 3 · Datos estáticos 1 a N"
+          title="Líneas de producción y productos"
+          description="Cada línea vincula máquina, planta, producto, componentes y el hardware Raspberry Pi autorizado."
           action={
             <Button
               variant={showM3Form ? 'ghost' : 'outline'}
@@ -203,7 +203,7 @@ export function ConfigPanel({ data, mutate, onGoModule5 }: Props) {
               className="gap-1.5"
               onClick={() => setShowM3Form((value) => !value)}
             >
-              {showM3Form ? 'Cerrar formulario' : 'Nueva lÃ­nea'}
+              {showM3Form ? 'Cerrar formulario' : 'Nueva línea'}
               {!showM3Form ? <Plus aria-hidden="true" /> : null}
             </Button>
           }
@@ -211,14 +211,14 @@ export function ConfigPanel({ data, mutate, onGoModule5 }: Props) {
         <div className="flex flex-col gap-5 p-5">
           {showM3Form ? (
             <div className="rounded-xl border border-border bg-black p-4">
-              <p className="cc-label mb-4">Alta de configuraciÃ³n estÃ¡tica</p>
+              <p className="cc-label mb-4">Alta de configuración estática</p>
               <Module3Form onCreated={mutate} onClose={() => setShowM3Form(false)} />
             </div>
           ) : null}
 
           {lines.length === 0 ? (
             <p className="rounded-lg border border-dashed border-border px-4 py-6 text-center text-sm text-muted-foreground">
-              AÃºn no hay lÃ­neas configuradas. Cree la primera para poder abrir lotes diarios y emitir cÃ³digos QR.
+              Aún no hay líneas configuradas. Cree la primera para poder abrir lotes diarios y emitir códigos QR.
             </p>
           ) : (
             <div className="grid grid-cols-1 gap-3">
@@ -228,7 +228,7 @@ export function ConfigPanel({ data, mutate, onGoModule5 }: Props) {
                     <div className="min-w-0">
                       <h3 className="text-sm font-semibold text-foreground">{line.productName}</h3>
                       <p className="mt-0.5 font-mono text-[11px] text-muted-foreground">
-                        SKU {line.productSku} Â· {line.machineCode}
+                        SKU {line.productSku} · {line.machineCode}
                       </p>
                     </div>
                     <span className="inline-flex items-center gap-1.5 rounded-full border border-border px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
@@ -248,7 +248,7 @@ export function ConfigPanel({ data, mutate, onGoModule5 }: Props) {
                   </ul>
                   <dl className="mt-4 grid grid-cols-1 gap-3 text-xs sm:grid-cols-2">
                     <div>
-                      <dt className="cc-label">MÃ¡quina</dt>
+                      <dt className="cc-label">Máquina</dt>
                       <dd className="mt-1 leading-relaxed text-muted-foreground">{line.machineDescription}</dd>
                     </div>
                     <div>
@@ -264,7 +264,7 @@ export function ConfigPanel({ data, mutate, onGoModule5 }: Props) {
                         {line.authorizedPiSerial ? (
                           <CopyableCode value={line.authorizedPiSerial} label="Copiar serial de silicio" />
                         ) : (
-                          <span className="text-muted-foreground">Sin hardware vinculado Â· modo web tolerante</span>
+                          <span className="text-muted-foreground">Sin hardware vinculado · modo web tolerante</span>
                         )}
                       </dd>
                     </div>
@@ -284,9 +284,9 @@ export function ConfigPanel({ data, mutate, onGoModule5 }: Props) {
 
       <Panel>
         <PanelHeader
-          eyebrow="MÃ³dulo 4 Â· Datos semirrÃ­gidos"
-          title="Lotes diarios y evidencia fotogrÃ¡fica"
-          description="Apertura de turno antes de iniciar la producciÃ³n: lote, cantidad planificada, operario, fechas y foto del producto."
+          eyebrow="Módulo 4 · Datos semirrígidos"
+          title="Lotes diarios y evidencia fotográfica"
+          description="Apertura de turno antes de iniciar la producción: lote, cantidad planificada, operario, fechas y foto del producto."
           action={
             <Button
               variant={showM4Form ? 'ghost' : 'outline'}
@@ -310,8 +310,8 @@ export function ConfigPanel({ data, mutate, onGoModule5 }: Props) {
 
           {batches.length === 0 ? (
             <p className="rounded-lg border border-dashed border-border px-4 py-6 text-center text-sm text-muted-foreground">
-              No hay lotes abiertos todavÃ­a.{' '}
-              {lines.length === 0 ? 'Primero configure una lÃ­nea de producciÃ³n.' : 'Abra el primer lote diario para comenzar.'}
+              No hay lotes abiertos todavía.{' '}
+              {lines.length === 0 ? 'Primero configure una línea de producción.' : 'Abra el primer lote diario para comenzar.'}
             </p>
           ) : (
             <div className="overflow-x-auto rounded-lg border border-border">
@@ -320,11 +320,11 @@ export function ConfigPanel({ data, mutate, onGoModule5 }: Props) {
                   <tr>
                     <th scope="col" className="px-3 py-2.5">Lote</th>
                     <th scope="col" className="px-3 py-2.5">Producto</th>
-                    <th scope="col" className="px-3 py-2.5">ElaboraciÃ³n</th>
+                    <th scope="col" className="px-3 py-2.5">Elaboración</th>
                     <th scope="col" className="px-3 py-2.5">Vencimiento</th>
                     <th scope="col" className="px-3 py-2.5 text-right">Plan / emitidas</th>
                     <th scope="col" className="px-3 py-2.5">Estado</th>
-                    <th scope="col" className="px-3 py-2.5 text-right">AcciÃ³n</th>
+                    <th scope="col" className="px-3 py-2.5 text-right">Acción</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
@@ -334,7 +334,7 @@ export function ConfigPanel({ data, mutate, onGoModule5 }: Props) {
                         <div className="flex items-center gap-2">
                           <img
                             src={batch.productPhotoUrl}
-                            alt={`FotografÃ­a del producto ${batch.productName}`}
+                            alt={`Fotografía del producto ${batch.productName}`}
                             className="size-8 rounded-md border border-border object-cover"
                           />
                           <span className="font-mono text-[11px] text-foreground">{batch.batchNumber}</span>
@@ -374,8 +374,8 @@ export function ConfigPanel({ data, mutate, onGoModule5 }: Props) {
       <div className="flex items-center gap-2 text-xs text-muted-foreground">
         <ShieldCheck className="size-4 text-brand" aria-hidden="true" />
         <span>
-          Los datos de los MÃ³dulos 1 y 2 son rÃ­gidos y se almacenan una sola vez; los lotes del MÃ³dulo 4 se cargan en cada
-          turno. Al abrir un lote, el flujo avanza al MÃ³dulo 5 para capturar geolocalizaciÃ³n, hora e IP y emitir el QR.
+          Los datos de los Módulos 1 y 2 son rígidos y se almacenan una sola vez; los lotes del Módulo 4 se cargan en cada
+          turno. Al abrir un lote, el flujo avanza al Módulo 5 para capturar geolocalización, hora e IP y emitir el QR.
         </span>
       </div>
     </div>

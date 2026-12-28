@@ -21,7 +21,7 @@ export async function PATCH(request: NextRequest) {
 
     const reasonInput = optionalString(body.reason, { max: 255 })
     if (status === 'RED' && (!reasonInput || reasonInput.length < 3)) {
-      throw new ApiError(400, 'Para el estado ROJO indique el motivo (robo, adulteraciÃ³n, denuncia u otro).')
+      throw new ApiError(400, 'Para el estado ROJO indique el motivo (robo, adulteración, denuncia u otro).')
     }
     const reason = status === 'GREEN' ? null : reasonInput
 

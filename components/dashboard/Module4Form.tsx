@@ -41,13 +41,13 @@ export function Module4Form({ lines, onCreated, onClose }: Props) {
     const file = event.target.files?.[0]
     if (!file) return
     if (!file.type.startsWith('image/')) {
-      setPhotoError('La fotografÃ­a del producto debe ser una imagen JPEG, PNG o WebP.')
+      setPhotoError('La fotografía del producto debe ser una imagen JPEG, PNG o WebP.')
       return
     }
     try {
       setProductPhoto(await fileToCompressedDataUrl(file, { maxSize: 1400, quality: 0.82 }))
     } catch (err) {
-      setPhotoError(err instanceof Error ? err.message : 'No se pudo procesar la fotografÃ­a.')
+      setPhotoError(err instanceof Error ? err.message : 'No se pudo procesar la fotografía.')
     }
   }
 
@@ -55,7 +55,7 @@ export function Module4Form({ lines, onCreated, onClose }: Props) {
     event.preventDefault()
     setError(null)
     if (!productPhoto) {
-      setError('La fotografÃ­a del producto es obligatoria para abrir el lote.')
+      setError('La fotografía del producto es obligatoria para abrir el lote.')
       return
     }
     setBusy(true)
@@ -82,7 +82,7 @@ export function Module4Form({ lines, onCreated, onClose }: Props) {
       }
       const batchId = Number(data.batchId)
       if (!Number.isInteger(batchId) || batchId <= 0) {
-        setError('El lote se guardÃ³, pero no se recibiÃ³ su identificador. Recargue el panel para continuar al MÃ³dulo 5.')
+        setError('El lote se guardó, pero no se recibió su identificador. Recargue el panel para continuar al Módulo 5.')
         setBusy(false)
         return
       }
@@ -103,16 +103,16 @@ export function Module4Form({ lines, onCreated, onClose }: Props) {
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <Field label="LÃ­nea de producciÃ³n (MÃ³dulo 3)" htmlFor="m4-line" required className="sm:col-span-2">
+        <Field label="Línea de producción (Módulo 3)" htmlFor="m4-line" required className="sm:col-span-2">
           <SelectInput id="m4-line" value={lineId} onChange={(event) => setLineId(event.target.value)} required>
             {lines.map((line) => (
               <option key={line.id} value={line.id}>
-                {line.productName} Â· {line.productSku} Â· {line.machineCode}
+                {line.productName} · {line.productSku} · {line.machineCode}
               </option>
             ))}
           </SelectInput>
         </Field>
-        <Field label="NÃºmero de lote" htmlFor="m4-batchNumber" required>
+        <Field label="Número de lote" htmlFor="m4-batchNumber" required>
           <TextInput
             id="m4-batchNumber"
             value={batchNumber}
@@ -136,7 +136,7 @@ export function Module4Form({ lines, onCreated, onClose }: Props) {
             required
           />
         </Field>
-        <Field label="Operario que manipula la lÃ­nea" htmlFor="m4-operatorName" required>
+        <Field label="Operario que manipula la línea" htmlFor="m4-operatorName" required>
           <TextInput
             id="m4-operatorName"
             value={operatorName}
@@ -153,7 +153,7 @@ export function Module4Form({ lines, onCreated, onClose }: Props) {
             required
           />
         </Field>
-        <Field label="Fecha de elaboraciÃ³n" htmlFor="m4-manufacture" required>
+        <Field label="Fecha de elaboración" htmlFor="m4-manufacture" required>
           <TextInput
             id="m4-manufacture"
             type="date"
@@ -162,7 +162,7 @@ export function Module4Form({ lines, onCreated, onClose }: Props) {
             required
           />
         </Field>
-        <Field label="Fecha de vencimiento" htmlFor="m4-expiration" required hint="Debe ser posterior a la elaboraciÃ³n.">
+        <Field label="Fecha de vencimiento" htmlFor="m4-expiration" required hint="Debe ser posterior a la elaboración.">
           <TextInput
             id="m4-expiration"
             type="date"
@@ -176,7 +176,7 @@ export function Module4Form({ lines, onCreated, onClose }: Props) {
 
       <div>
         <p className="mb-1.5 text-xs font-medium text-muted-foreground">
-          FotografÃ­a del producto trabajado en el lote
+          Fotografía del producto trabajado en el lote
           <span className="ml-1 text-brand" aria-hidden="true">
             *
           </span>
@@ -185,7 +185,7 @@ export function Module4Form({ lines, onCreated, onClose }: Props) {
           {productPhoto ? (
             <img
               src={productPhoto}
-              alt="Vista previa de la fotografÃ­a del producto"
+              alt="Vista previa de la fotografía del producto"
               className="h-24 w-32 rounded-md border border-border object-cover"
             />
           ) : (
@@ -200,11 +200,11 @@ export function Module4Form({ lines, onCreated, onClose }: Props) {
               accept="image/jpeg,image/png,image/webp"
               capture="environment"
               onChange={onPhotoChange}
-              aria-label="FotografÃ­a del producto"
+              aria-label="Fotografía del producto"
               className="block w-full cursor-pointer text-xs text-muted-foreground file:mr-3 file:cursor-pointer file:rounded-md file:border file:border-border file:bg-surface file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-foreground hover:file:border-brand/60"
             />
             <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
-              Esta imagen se muestra en el certificado pÃºblico del producto. Se comprime automÃ¡ticamente antes de subirla.
+              Esta imagen se muestra en el certificado público del producto. Se comprime automáticamente antes de subirla.
             </p>
             {photoError ? (
               <p role="alert" className="mt-1 text-xs text-signal-red">
@@ -226,7 +226,7 @@ export function Module4Form({ lines, onCreated, onClose }: Props) {
 
       <div className="flex flex-wrap items-center gap-2">
         <Button type="submit" disabled={busy} className="h-10 gap-2 px-4 text-sm font-semibold">
-          <Save aria-hidden="true" /> {busy ? 'Abriendo loteâ¦' : 'Abrir lote diario'}
+          <Save aria-hidden="true" /> {busy ? 'Abriendo lote…' : 'Abrir lote diario'}
         </Button>
         {onClose ? (
           <Button type="button" variant="ghost" size="sm" onClick={onClose} className="h-10 px-3 text-sm">

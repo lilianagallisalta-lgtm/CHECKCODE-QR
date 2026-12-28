@@ -14,7 +14,7 @@ import { getCompanyForUser } from '@/lib/dashboard'
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
-  title: 'MÃ³dulo 2 Â· Empresa e instalaciones',
+  title: 'Módulo 2 · Empresa e instalaciones',
 }
 
 export default async function EmpresaPage() {
@@ -43,14 +43,14 @@ export default async function EmpresaPage() {
 
         <div className="mb-6 mt-5 flex flex-wrap items-start justify-between gap-3">
           <div>
-            <p className="cc-label">Datos rÃ­gidos Â· KYB</p>
+            <p className="cc-label">Datos rígidos · KYB</p>
             <h1 className="mt-1 text-2xl font-semibold tracking-tight text-balance sm:text-3xl">
-              {company ? 'MÃ³dulo 2 Â· Editar empresa e instalaciones' : 'MÃ³dulo 2 Â· Empresa, instalaciones y responsable'}
+              {company ? 'Módulo 2 · Editar empresa e instalaciones' : 'Módulo 2 · Empresa, instalaciones y responsable'}
             </h1>
             <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
               {company
-                ? 'Actualice los datos jurÃ­dicos, el domicilio de planta o las coordenadas de la geocerca. Los cambios impactan de inmediato en la validaciÃ³n pÃºblica.'
-                : 'Registre la persona jurÃ­dica fabricante y el responsable del establecimiento. Las coordenadas GPS de la planta se usan como geocerca de validaciÃ³n de cada QR emitido.'}
+                ? 'Actualice los datos jurídicos, el domicilio de planta o las coordenadas de la geocerca. Los cambios impactan de inmediato en la validación pública.'
+                : 'Registre la persona jurídica fabricante y el responsable del establecimiento. Las coordenadas GPS de la planta se usan como geocerca de validación de cada QR emitido.'}
             </p>
           </div>
           {company ? (
